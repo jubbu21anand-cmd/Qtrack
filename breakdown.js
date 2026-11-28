@@ -57,12 +57,28 @@ function toQs(arr) {
       mk: isNaN(m) ? 0 : m, mx, t: secs(pick(o, K.tm)), ya: pickAny(o, K.ya) };
   });
 }
+/* exact reader for the real pdf2cbt export (testOutputDatas → testResultData → subject → section → question) */
+function pdf2cbt(root) {
+  const t = root && root.testOutputDatas && root.testOutputDatas[0]; if (!t || !t.testResultData) return null;
+  const rows = [];
+  Object.values(t.testResultData).forEach(secs => Object.values(secs).forEach(sec => Object.values(sec).forEach(q => { if (q && q.result) rows.push(q); })));
+  if (!rows.length) return null;
+  rows.sort((a, b) => a.queId - b.queId);   // paper order
+  const qs = rows.map((q, i) => { const st = String(q.result.status || '').toLowerCase(), sb = String(q.subject || q.section || '');
+    const c = /incorrect|wrong/.test(st) ? 'W' : /^correct/.test(st) ? 'C' : /partial/.test(st) ? 'P' : /drop|bonus/.test(st) ? 'D' : 'U';
+    return { id: String(q.queId), n: i + 1, sub: /phy/i.test(sb) ? 'Physics' : /chem/i.test(sb) ? 'Chemistry' : /math/i.test(sb) ? 'Mathematics' : 'Other', c,
+      mk: Number(q.result.marks) || 0, mx: q.marks && q.marks.cm != null ? Number(q.marks.cm) : NaN, t: q.timeSpent == null ? NaN : Number(q.timeSpent), ya: q.answer == null ? '' : q.answer }; });
+  const ov = t.testResultOverview && t.testResultOverview.overview, got = qs.reduce((a, q) => a + q.mk, 0);
+  const chk = ov && ov.marksObtained && ov.marksObtained.all != null ? (ov.marksObtained.all === got ? ' · marks match pdf2cbt’s own total ✓' : ` · ⚠ our total ${got} differs from pdf2cbt’s ${ov.marksObtained.all}`) : '';
+  return { qs, name: (t.testConfig && t.testConfig.testName) || '', info: `Loaded ${qs.length} questions from pdf2cbt${chk}` };
+}
 function ingest(text) {
-  let arr; try { arr = find(JSON.parse(text)); } catch (e) { arr = csv(text); }
-  const qs = arr && arr.length >= 3 ? toQs(arr) : [];
+  let arr, direct = null;
+  try { const j = JSON.parse(text); direct = pdf2cbt(j); arr = direct ? null : find(j); } catch (e) { arr = csv(text); }
+  const qs = direct ? direct.qs : (arr && arr.length >= 3 ? toQs(arr) : []);
   if (!qs.length) { S.err = 'Could not find question rows. Paste the first ~30 lines of the file to Claude so the reader can be adjusted.'; return render(); }
-  const hit = Object.keys(K).filter(k => pick(arr[0], K[k]) !== undefined);
-  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', savedId: null, savedUid: null, fixTag: null, fixKey: null, sample: false, err: '', info: `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
+  const hit = direct ? [] : Object.keys(K).filter(k => pick(arr[0], K[k]) !== undefined);
+  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', fixTag: null, fixKey: null, savedId: null, savedUid: null, sample: false, err: '', tname: direct ? direct.name : '', info: direct ? direct.info : `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
   save(); render();
 }
 function makeSample() {
@@ -514,7 +530,7 @@ Object.assign(window, {
     const uid = ex && U.some(u => u.id === ex.ownerUid) ? ex.ownerUid : (typeof examUid !== 'undefined' && U.some(u => u.id === examUid) ? examUid : U[0].id);
     $('bdsTitle').textContent = ex ? 'Update saved test' : 'Save to Exam Analytics'; $('bdsGo').textContent = ex ? 'Update' : 'Save';
     $('bdsUser').innerHTML = U.map(u => `<option value="${E(u.id)}"${u.id === uid ? ' selected' : ''}>${E(u.name)}</option>`).join('');
-    $('bdsName').value = ex ? ex.name : (py ? `JEE Main ${pyqName(py.sh)} (PYQ)` : ''); $('bdsDate').value = ex ? ex.date : todayStr(); $('bdsDate').max = todayStr();
+    $('bdsName').value = ex ? ex.name : (py ? `JEE Main ${pyqName(py.sh)} (PYQ)` : (S.tname || '')); $('bdsDate').value = ex ? ex.date : todayStr(); $('bdsDate').max = todayStr();
     $('bdsTotal').value = d.T.max; $('bdsObt').value = d.T.got; $('bdsRank').value = ex && ex.overallRank != null ? ex.overallRank : ''; $('bdsStud').value = ex && ex.totalStudents != null ? ex.totalStudents : '';
     $('bdsNote').value = ex ? ex.note || '' : `From Paper In-Depth Breakdown${py ? ' (PYQ: JEE Main ' + pyqName(py.sh) + ')' : ''}.${d.wk.length ? ' Weak: ' + d.wk.join(', ') + '.' : ''}`;
     $('bdsAuto').checked = true; $('bdsAutoTxt').textContent = Object.keys(d.an).length ? 'Also fill the topic-wise analysis and a short review per subject (you can edit them later)' : 'Fill a short review per subject (tag chapters first to also get the topic-wise analysis)';
