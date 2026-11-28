@@ -3,7 +3,7 @@
 const LS = 'qt_bd_v1', SUBS = ['Physics', 'Chemistry', 'Mathematics'];
 const $ = id => document.getElementById(id);
 const E = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const blank = d => ({ qs: [], tags: {}, topics: {}, diff: d || 'moderate', sample: false, info: '', err: '', tagMsg: '', tagWarn: false, keyMsg: '', keyWarn: false, savedId: null, savedUid: null, pyq: null });
+const blank = d => ({ qs: [], tags: {}, topics: {}, diff: d || 'moderate', sample: false, info: '', err: '', tagMsg: '', tagWarn: false, keyMsg: '', keyWarn: false, savedId: null, savedUid: null, pyq: null, fixTag: null, fixKey: null });
 const fresh = () => Object.assign(blank(S.diff), { pyq: S.pyq });
 let S = blank(), SAVED = null, charts = [], POS = 4, TA = 60, armed = false, SV = {};
 try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.qs && j.qs.length && !j.sample) SAVED = j; } catch (e) {}
@@ -62,7 +62,7 @@ function ingest(text) {
   const qs = arr && arr.length >= 3 ? toQs(arr) : [];
   if (!qs.length) { S.err = 'Could not find question rows. Paste the first ~30 lines of the file to Claude so the reader can be adjusted.'; return render(); }
   const hit = Object.keys(K).filter(k => pick(arr[0], K[k]) !== undefined);
-  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', savedId: null, savedUid: null, sample: false, err: '', info: `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
+  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', savedId: null, savedUid: null, fixTag: null, fixKey: null, sample: false, err: '', info: `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
   save(); render();
 }
 function makeSample() {
@@ -170,8 +170,8 @@ function insights(sub, chap) {
 /* ── help (the “?” buttons) ── */
 const HELP = {
   load: `<b>How to bring your paper in</b><ol><li>Open pdf2cbt and go to <b>Test Results → My Tests</b> (left menu).</li><li>Tap your test, then tap <b>Export</b>. A small <code>.json</code> file downloads.</li><li>Come back here and tap <b>Upload pdf2cbt export</b>, then pick that file. <i>Or</i> open the file, select everything, copy it, paste it in the box and tap <b>Analyse pasted data</b>.</li></ol>No pdf2cbt? Paste one line per question: <code>1, Physics, C, 85</code> = question, subject, result (C right / W wrong / U skipped), seconds spent.<br>If it says it can’t read your file, send its first 30 lines to the developer.<br><br><b>Paper difficulty:</b> rate how hard the paper felt compared with a real JEE Main. It changes the <i>Predictive</i> percentile (not the <i>Estimated</i> band).<br><br><b>Tip:</b> the demo is never saved. Close it any time with <b>Close demo</b>.`,
-  tag: `<b>Let ChatGPT sort the questions for you (no manual tagging)</b><ol><li>Tap <b>Copy prompt</b> (the glowing button).</li><li>Open ChatGPT, attach your question paper (PDF or screenshots) and paste the prompt. Send.</li><li>ChatGPT replies with one line per question, like <code>Physics | Kinematics | Projectile motion</code>.</li><li>Copy its reply, paste it in the box here and tap <b>Apply chapters</b>.</li></ol>Extra words from ChatGPT are fine — lines in the wrong format are ignored. If the line counts don’t match, tell ChatGPT: “give exactly one line per question”. If it struggles with the whole paper, do one subject at a time and paste the replies together.`,
-  key: `<b>Only needed if your export has no correct answers.</b> pdf2cbt marks a test only when you give it an answer key, and its key tool is built for typing answers in by hand — so instead Qtrack takes the key itself.<ol><li>Tap <b>Copy answer-key prompt</b>.</li><li>Give ChatGPT the prompt plus your answer-key PDF (or the solved paper).</li><li>Paste its reply below and tap <b>Apply answer key</b>. Qtrack compares it with the options you chose and re-marks the paper (+4 right, −1 wrong for options; no penalty for numericals).</li></ol>This works only if your export contains the answers <i>you selected</i> (check after applying — it will tell you).`,
+  tag: `<b>Let ChatGPT sort the questions for you (no manual tagging)</b><ol><li>Tap <b>Copy prompt</b> (the glowing button).</li><li>Open ChatGPT, attach your question paper (PDF or screenshots) and paste the prompt. Send.</li><li>ChatGPT replies with one line per question, like <code>Physics | Kinematics | Projectile motion</code>.</li><li>Copy its reply, paste it in the box here and tap <b>Apply chapters</b>.</li></ol>Extra words from ChatGPT are fine — lines in the wrong format are ignored. If the line counts don’t match, tell ChatGPT: “give exactly one line per question”. If it struggles with the whole paper, do one subject at a time and paste the replies together.<br><br><b>If ChatGPT makes a mistake</b> (a wrong chapter name, a missing line, an unreadable question), Qtrack points out exactly which questions are affected and gives a short <b>fix prompt</b>. Copy it, send it to ChatGPT, paste the short reply into the same box and tap Apply again — only those questions change.`,
+  key: `<b>Only needed if your export has no correct answers.</b> pdf2cbt marks a test only when you give it an answer key, and its key tool is built for typing answers in by hand — so instead Qtrack takes the key itself.<ol><li>Tap <b>Copy answer-key prompt</b>.</li><li>Give ChatGPT the prompt plus your answer-key PDF (or the solved paper).</li><li>Paste its reply below and tap <b>Apply answer key</b>. Qtrack compares it with the options you chose and re-marks the paper (+4 right, −1 wrong for options; no penalty for numericals).</li></ol>This works only if your export contains the answers <i>you selected</i> (check after applying — it will tell you). Like the chapter tags, if ChatGPT gives a line that isn’t a valid answer or skips questions, Qtrack lists them and gives a copyable fix prompt.`,
   pred: `One best-guess percentile for your marks, assuming the difficulty you picked. It looks at how your marks would have ranked in past shifts of that difficulty (2021–2026) and shows the middle half of them. Below it you can see what the same marks would give on easy, moderate and tough papers.`,
   range: `The same estimate with the difficulty switch ignored: how your marks would have ranked across <b>every</b> past shift. It never changes when you change the difficulty rating — treat it as the steady, realistic range.`,
   pyq: `<b>Solving a real JEE Main paper?</b><ol><li>Switch this on.</li><li>Pick the <b>year</b>, then the <b>date</b>, then the <b>shift</b> (I = morning, II = evening).</li></ol>Your marks are then compared with that exact shift’s published marks-vs-percentile table (2021–2026 data), so you get <b>one</b> percentile with two decimals instead of an easy/tough guess. The difficulty rating is locked because the shift already tells us how hard the paper was. Marks should be out of 300 (otherwise they are scaled to 300). April 2026 uses coaching-institute estimates, not NTA tables.`,
@@ -236,12 +236,47 @@ function assign(rows, put) {   // i-th line of a subject ↔ i-th question of th
   const cnt = {}; S.qs.forEach(q => cnt[q.sub] = (cnt[q.sub] || 0) + 1);
   return Object.keys(cnt).filter(k => (by[k] || []).length !== cnt[k]).map(k => `${k}: paper has ${cnt[k]}, reply had ${(by[k] || []).length}`);
 }
+/* ── spotting mistakes in ChatGPT's reply and building a short, targeted fix prompt ── */
+const posMap = () => { const c = {}, p = {}; S.qs.forEach(q => { c[q.sub] = (c[q.sub] || 0) + 1; p[q.id] = c[q.sub]; }); return p; };   // question number inside its subject
+const isPatch = p => p.length >= 3 && /^Q\d+$/i.test(p[1]);   // a corrected line looks like:  Physics | Q12 | Kinematics | Projectile motion
+const patchTarget = (sb, n) => S.qs.filter(q => q.sub === sb)[n - 1] || null;
+function mismatch(rows) {   // subjects where the reply has a different number of lines than the paper has questions
+  return [...new Set(S.qs.map(q => q.sub))].map(sb => ({ sub: sb, have: rows.filter(r => subOf(r[0]) === sb).length, need: S.qs.filter(q => q.sub === sb).length })).filter(m => m.have && m.have !== m.need);
+}
+function buildFix(old, patched, bad, mism, fullList) {   // keeps earlier unsolved problems when only some were corrected
+  let items = [], redo = [];
+  if (!fullList && old) {
+    items = old.items.filter(b => !patched.has(b.sub + '|' + b.pos));
+    redo = old.redo.filter(r => { const need = S.qs.filter(q => q.sub === r.sub).length; for (let i = 1; i <= need; i++) if (!patched.has(r.sub + '|' + i)) return true; return false; });
+  }
+  mism.forEach(m => { if (!redo.some(r => r.sub === m.sub)) redo.push(m); });
+  const skip = new Set(redo.map(r => r.sub)), bk = new Set(bad.map(b => b.sub + '|' + b.pos));
+  items = items.filter(b => !bk.has(b.sub + '|' + b.pos) && !skip.has(b.sub)).concat(bad.filter(b => !skip.has(b.sub)));
+  return items.length || redo.length ? { items, redo } : null;
+}
+const fixLines = fx => fx.redo.map(r => `${r.sub}: the paper has ${r.need} questions but the reply had ${r.have} lines, so lines no longer match questions — give ALL ${r.need} again (Q1 to Q${r.need})`).concat(fx.items.map(b => `${b.sub} Q${b.pos}: ${b.why}`));
+function fixPrompt(fx, kind) {
+  const subs = [...new Set(fx.redo.map(r => r.sub).concat(fx.items.map(b => b.sub)))];
+  const list = kind === 'tag' ? `\n\nChapter must be copied exactly from this list:\n${subs.filter(k => BD_DB[k]).map(k => `${k}: ${Object.keys(BD_DB[k]).join(' | ')}`).join('\n')}` : '';
+  const fmt = kind === 'tag' ? 'Subject | Q number | Chapter | Topic\nExample: Physics | Q12 | Kinematics | Projectile motion\nIf you cannot read a question write: Subject | Q number | Unknown | Unknown' : 'Subject | Q number | Answer\nExample: Physics | Q12 | B   (numerical answers: Chemistry | Q27 | 3.5)\nIf a question was dropped write: Subject | Q number | DROPPED';
+  return `Your previous reply for my JEE paper ${kind === 'tag' ? '(chapter tagging)' : '(answer key)'} had problems. Fix ONLY the questions listed below — do not repeat the others.\n\nProblems:\n${fixLines(fx).map(x => '- ' + x).join('\n')}${list}\n\nFormat — one line per question listed above, using the | symbol and the question number (Q number = its position within its subject in the paper):\n${fmt}\nNo headings, no explanations, plain text only.`;
+}
+const fixBox = (fx, kind) => !fx ? '' : `<div class="bd-note bd-warn"><b>⚠ ${fixLines(fx).length} thing${fixLines(fx).length === 1 ? '' : 's'} look wrong in ChatGPT’s reply:</b><ul class="bd-ul">${fixLines(fx).map(x => `<li>${E(x)}</li>`).join('')}</ul></div>
+  <div class="bd-step">${copyBtn('bdFix' + kind + 'Btn', 'Copy fix prompt', 'bdCopyFix' + kind)}<span class="bd-sm">send it to ChatGPT in the same chat, then paste its short reply in the box above and tap Apply again</span></div>
+  <textarea id="bdFix${kind}" class="bd-off" readonly tabindex="-1" aria-hidden="true">${E(fixPrompt(fx, kind.toLowerCase()))}</textarea>`;
+
 function applyTags(text) {
-  const rows = lines(text, 2); if (!rows.length) { S.tagMsg = 'No usable lines found. Each line must look like: Physics | Kinematics | Projectile motion'; S.tagWarn = true; return render(); }
-  const bad = new Set(); let ok = 0;
-  const off = assign(rows, (q, r) => { const c = matchCh(subOf(r[0]), r[1] || ''); if (c) { S.tags[q.id] = c; S.topics[q.id] = r[2] || ''; ok++; } else bad.add(r[1] || '?'); });
-  S.tagMsg = `Tagged ${ok} of ${S.qs.length} questions.` + (off.length ? ` ⚠ Line counts differ — ${off.join('; ')}. Ask ChatGPT for exactly one line per question.` : '') + (bad.size ? ` Unrecognised chapter names: ${[...bad].slice(0, 6).join(', ')} — fix these under “Fix or tag manually”.` : '');
-  S.tagWarn = !!(off.length || bad.size); save(); render();
+  const all = lines(text, 2); if (!all.length) { S.tagMsg = 'No usable lines found. Each line must look like: Physics | Kinematics | Projectile motion'; S.tagWarn = true; return render(); }
+  const patch = all.filter(isPatch), rows = all.filter(r => !isPatch(r)), pos = posMap(), mism = mismatch(rows), bad = [], patched = new Set();
+  let ok = 0;
+  const why = c => /^(unknown|\?|)$/i.test(c.trim()) ? 'could not be identified — look at the paper again' : `chapter “${c}” is not in the allowed list`;
+  if (rows.length) assign(rows, (q, r) => { const c = matchCh(subOf(r[0]), r[1] || ''); if (c) { S.tags[q.id] = c; S.topics[q.id] = r[2] || ''; ok++; } else bad.push({ sub: q.sub, pos: pos[q.id], why: why(r[1] || '') }); });
+  patch.forEach(r => { const sb = subOf(r[0]), num = +r[1].slice(1), q = patchTarget(sb, num);
+    if (!q) { bad.push({ sub: sb, pos: num, why: 'that question number is not in the paper' }); return; }
+    const c = matchCh(sb, r[2] || ''); if (c) { S.tags[q.id] = c; S.topics[q.id] = r[3] || ''; ok++; patched.add(sb + '|' + num); } else bad.push({ sub: sb, pos: num, why: why(r[2] || '') }); });
+  S.fixTag = buildFix(S.fixTag, patched, bad, mism, rows.length > 0);
+  S.tagMsg = `Tagged ${ok} questions${patch.length ? ' from the corrected lines' : ''}.` + (S.fixTag ? ' ⚠ Problems found in the reply — see below.' : '');
+  S.tagWarn = !!S.fixTag; save(); render();
 }
 const optn = x => /^[1-4]$/.test(x) ? 'ABCD'[+x - 1] : x, norm = x => optn(String(x ?? '').toUpperCase().replace(/\s|OPTION|\(|\)/g, ''));
 function judge(ya, key) {
@@ -249,15 +284,26 @@ function judge(ya, key) {
   const na = parseFloat(a), nkv = parseFloat(k); if (!/[A-D]/.test(a + k) && !isNaN(na) && !isNaN(nkv)) return Math.abs(na - nkv) <= .01 * Math.max(1, Math.abs(nkv)) ? 'C' : 'W';
   return a.split(',').sort().join() === k.split(',').sort().join() ? 'C' : 'W';
 }
+const keyOk = k => { const t = norm(k); return /^DROP/.test(t) || /^[A-D](,[A-D])*$/.test(t) || /^-?\d+(\.\d+)?$/.test(t); };
 function applyKey(text) {
-  const rows = lines(text, 2); if (!rows.length) { S.keyMsg = 'No usable lines found. Each line must look like: Physics | B'; S.keyWarn = true; return render(); }
-  let n = 0, noAns = 0, r = { C: 0, W: 0, U: 0, D: 0 };
-  const off = assign(rows, (q, row) => { const key = row[1] || ''; if (q.ya === undefined || q.ya === null) { noAns++; return; }
-    if (/drop/i.test(key)) { q.c = 'D'; q.mk = 4; r.D++; n++; return; }
-    const c = judge(q.ya, key), mcq = /^[A-D,]+$/.test(norm(key)); q.c = c; q.mk = c === 'C' ? 4 : c === 'W' ? (mcq ? -1 : 0) : 0; r[c]++; n++; });
+  const all = lines(text, 2); if (!all.length) { S.keyMsg = 'No usable lines found. Each line must look like: Physics | B'; S.keyWarn = true; return render(); }
+  const patch = all.filter(isPatch), rows = all.filter(r => !isPatch(r)), pos = posMap(), mism = mismatch(rows), bad = [], patched = new Set(), r = { C: 0, W: 0, U: 0, D: 0 };
+  let n = 0, noAns = 0;
+  const mark = (q, key) => {
+    if (q.ya === undefined || q.ya === null) { noAns++; return false; }
+    if (/drop/i.test(key)) { q.c = 'D'; q.mk = 4; r.D++; n++; return true; }
+    const c = judge(q.ya, key), mcq = /^[A-D,]+$/.test(norm(key)); q.c = c; q.mk = c === 'C' ? 4 : c === 'W' ? (mcq ? -1 : 0) : 0; r[c]++; n++; return true;
+  };
+  const why = key => key ? `answer “${key}” is not an option letter (A–D) or a number` : 'no answer was given';
+  if (rows.length) assign(rows, (q, row) => { const key = row[1] || ''; if (!keyOk(key)) bad.push({ sub: q.sub, pos: pos[q.id], why: why(key) }); else mark(q, key); });
+  patch.forEach(row => { const sb = subOf(row[0]), num = +row[1].slice(1), q = patchTarget(sb, num), key = row[2] || '';
+    if (!q) { bad.push({ sub: sb, pos: num, why: 'that question number is not in the paper' }); return; }
+    if (!keyOk(key)) { bad.push({ sub: sb, pos: num, why: why(key) }); return; }
+    if (mark(q, key)) patched.add(sb + '|' + num); });
+  S.fixKey = buildFix(S.fixKey, patched, bad, mism, rows.length > 0);
   S.keyMsg = noAns === S.qs.length ? 'Your export doesn’t seem to include the answers you selected, so Qtrack can’t mark it. Export again from pdf2cbt after finishing the test, or paste CSV with results.' :
-    `Marked ${n} questions: ${r.C} right, ${r.W} wrong, ${r.U} skipped${r.D ? `, ${r.D} dropped` : ''}.` + (noAns ? ` ${noAns} had no recorded answer.` : '') + (off.length ? ` ⚠ Line counts differ — ${off.join('; ')}.` : '');
-  S.keyWarn = !!(noAns || off.length); save(); render();
+    `Marked ${n} questions: ${r.C} right, ${r.W} wrong, ${r.U} skipped${r.D ? `, ${r.D} dropped` : ''}.` + (noAns ? ` ${noAns} had no recorded answer.` : '') + (S.fixKey ? ' ⚠ Problems found in the reply — see below.' : '');
+  S.keyWarn = !!(noAns || S.fixKey); save(); render();
 }
 
 /* ── chapter intelligence → quick summary ── */
@@ -382,7 +428,7 @@ function tagStep() {
   <div class="bd-step"><b>B.</b> Paste ChatGPT’s reply here:</div>
   <textarea id="bdTagPaste" class="bd-ta" placeholder="Physics | Kinematics | Projectile motion&#10;Physics | Laws of Motion | Friction&#10;…"></textarea>
   <div class="bd-row"><button class="bd-btn bd-primary" onclick="bdApplyTags()">Apply chapters</button></div>
-  ${S.tagMsg ? `<div class="bd-note ${S.tagWarn ? 'bd-warn' : ''}">${E(S.tagMsg)}</div>` : ''}
+  ${S.tagMsg ? `<div class="bd-note ${S.tagWarn ? 'bd-warn' : ''}">${E(S.tagMsg)}</div>` : ''}${fixBox(S.fixTag, 'Tag')}
   <details class="bd-fix"><summary>Fix or tag manually (optional)</summary>${manual()}</details></div>`;
 }
 function keyPanel() {
@@ -390,7 +436,7 @@ function keyPanel() {
   <div class="bd-step">${copyBtn('bdKeyBtn', 'Copy answer-key prompt', 'bdCopyKey')}<span class="bd-sm">give it to ChatGPT with your answer-key PDF</span></div>
   <textarea id="bdKeyPrompt" class="bd-off" readonly tabindex="-1" aria-hidden="true">${S.qs.length ? E(buildKeyPrompt()) : ''}</textarea>
   <textarea id="bdKeyPaste" class="bd-ta" placeholder="Physics | B&#10;Physics | 12&#10;Chemistry | A,C&#10;…"></textarea>
-  <div class="bd-row"><button class="bd-btn" onclick="bdApplyKey()">Apply answer key</button></div>${S.keyMsg ? `<div class="bd-note ${S.keyWarn ? 'bd-warn' : ''}">${E(S.keyMsg)}</div>` : ''}</details>`;
+  <div class="bd-row"><button class="bd-btn" onclick="bdApplyKey()">Apply answer key</button></div>${S.keyMsg ? `<div class="bd-note ${S.keyWarn ? 'bd-warn' : ''}">${E(S.keyMsg)}</div>` : ''}${fixBox(S.fixKey, 'Key')}</details>`;
 }
 function loadCard() {
   const clr = S.sample ? 'Close demo' : armed ? 'Tap again to clear' : 'Clear';
@@ -445,6 +491,7 @@ Object.assign(window, {
     if (k === 'y') { q.d = null; q.n = null; } if (k === 'd') { q.n = null; const L = SH.filter(s => s.y == q.y && s.d === v); if (L.length === 1) q.n = L[0].n; } S.pyq = q; save(); render(); },
   bdHelp(id, ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } const el = $('bdh_' + id); if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none'; },
   bdCopy() { cp('bdPrompt', 'bdCopyBtn', 'Copy prompt'); }, bdCopyKey() { cp('bdKeyPrompt', 'bdKeyBtn', 'Copy answer-key prompt'); },
+  bdCopyFixTag() { cp('bdFixTag', 'bdFixTagBtn', 'Copy fix prompt'); }, bdCopyFixKey() { cp('bdFixKey', 'bdFixKeyBtn', 'Copy fix prompt'); },
   bdApplyTags() { const t = $v('bdTagPaste') || ''; if (!t.trim()) { S.tagMsg = 'Paste ChatGPT’s reply in the box first.'; S.tagWarn = true; return render(); } applyTags(t); },
   bdApplyKey() { const t = $v('bdKeyPaste') || ''; if (!t.trim()) { S.keyMsg = 'Paste ChatGPT’s reply in the box first.'; S.keyWarn = true; return render(); } applyKey(t); },
   bdFile(i) { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => ingest(String(r.result)); r.readAsText(f); },
