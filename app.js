@@ -4,7 +4,7 @@
 ═══════════════════════════════════════════════════════════════ */
 
 const FB = 'https://qtrack-d4724-default-rtdb.firebaseio.com';
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 
 /* ── State ── */
 let sessionId = '';

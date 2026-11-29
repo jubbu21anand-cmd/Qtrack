@@ -16,7 +16,7 @@
     <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
-    <div class="logo">Q<em>T</em>rack <span class="beta-tag">beta</span> <sub>1.2.3</sub></div>
+    <div class="logo">Q<em>T</em>rack <span class="beta-tag">beta</span> <sub>1.2.4</sub></div>
   </div>
   <div class="header-right">
     <div class="sync-wrap"><span id="syncDot"></span><span id="syncLabel">—</span></div>
@@ -60,7 +60,7 @@
     <button class="nav-item" onclick="openModal('customiseModal');closeSidebar()">Customise</button>
     <button class="nav-item" onclick="openModal('sessionModal');closeSidebar()">Session</button>
   </div>
-  <div class="sidebar-foot">QTrack <span id="sidebarVersionTag">1.2.3</span> · Beta · qttrack.vercel.app</div>
+  <div class="sidebar-foot">QTrack <span id="sidebarVersionTag">1.2.4</span> · Beta · qttrack.vercel.app</div>
 </nav>
 
 <!-- ═══ PAGES ════════════════════════════════════════════════ -->
@@ -343,7 +343,7 @@
 <div class="page" id="aboutPage">
   <div class="about-wrap">
     <div class="about-h1">Q<em>T</em>rack</div>
-    <div class="about-version">Version 1.2.3 · Beta · qttrack.vercel.app</div>
+    <div class="about-version">Version 1.2.4 · Beta · qttrack.vercel.app</div>
 
     <div class="about-subtabs">
       <button class="about-subtab-btn active" id="aboutSubtab_general" onclick="setAboutSubtab('general')">General</button>
@@ -461,6 +461,12 @@
         <span class="cl-patch-num">1.2.3</span>
         <ul class="cl-items">
           <li>Fixed: Paper In-Depth Breakdown misread real pdf2cbt exports (only part of the paper loaded and every answered question counted as wrong, giving wrong marks). It now reads the file exactly as pdf2cbt writes it — all questions, marks, right/wrong/skipped, time per question — and checks its total against pdf2cbt's own total. The test name is also pre-filled when saving to Exam Analytics</li>
+        </ul>
+      </div>
+      <div class="cl-patch">
+        <span class="cl-patch-num">1.2.4</span>
+        <ul class="cl-items">
+          <li>Fixed: in Paper In-Depth Breakdown, the red "Marks lost" bars now show only marks lost to negative marking (the −1s), not full marks minus score. The older full-marks-minus-score figure in the chapter tables and summary is now called "Marks missed" so the two are never confused</li>
         </ul>
       </div>
     </div>
@@ -773,7 +779,7 @@
 <footer>
   <span>Made by Arnav Anand</span>
   <span style="color:var(--muted2)">·</span>
-  <span>QTrack 1.2.3</span>
+  <span>QTrack 1.2.4</span>
   <span style="color:var(--muted2)">·</span>
   <button class="footer-feedback" onclick="openModal('feedbackModal')">Feedback</button>
   <button class="footer-feedback" onclick="openModal('bugModal')">Report Bug</button>
@@ -786,7 +792,7 @@
   <div class="terms-page-inner">
     <button class="terms-back-btn" onclick="closeTermsPage()">← Back to QTrack</button>
     <h1>Terms &amp; Conditions</h1>
-    <p class="terms-updated">Last updated with QTrack v1.2.3</p>
+    <p class="terms-updated">Last updated with QTrack v1.2.4</p>
 
     <p>These Terms &amp; Conditions ("Terms") govern your access to and use of QTrack (the "App"), a shared, informal question- and progress-tracking tool built and maintained independently. By opening, browsing, or using the App in any way, you agree to be bound by these Terms in full. If you do not agree with any part of these Terms, you should stop using the App immediately.</p>
 
