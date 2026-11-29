@@ -16,7 +16,7 @@
     <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
-    <div class="logo">Q<em>T</em>rack <span class="beta-tag">beta</span> <sub>1.2.4</sub></div>
+    <div class="logo">Q<em>T</em>rack <span class="beta-tag">beta</span> <sub>1.2.5</sub></div>
   </div>
   <div class="header-right">
     <div class="sync-wrap"><span id="syncDot"></span><span id="syncLabel">—</span></div>
@@ -60,7 +60,7 @@
     <button class="nav-item" onclick="openModal('customiseModal');closeSidebar()">Customise</button>
     <button class="nav-item" onclick="openModal('sessionModal');closeSidebar()">Session</button>
   </div>
-  <div class="sidebar-foot">QTrack <span id="sidebarVersionTag">1.2.4</span> · Beta · qttrack.vercel.app</div>
+  <div class="sidebar-foot">QTrack <span id="sidebarVersionTag">1.2.5</span> · Beta · qttrack.vercel.app</div>
 </nav>
 
 <!-- ═══ PAGES ════════════════════════════════════════════════ -->
@@ -254,6 +254,9 @@
     <div id="examLockedScreen" class="exam-empty" style="display:none;text-align:center;padding:2rem 1rem"></div>
 
     <div id="examContent">
+    <div class="exam-mode-toggle" id="examViewToggle"></div>
+    <div id="examChapView" style="display:none"></div>
+    <div id="examMainView">
     <div class="exam-overview-strip" id="examOverviewStrip"></div>
 
     <div class="exam-section-title" style="margin:.3rem 0 .5rem">Tests</div>
@@ -311,6 +314,7 @@
         </div>
       </div>
     </div>
+    </div><!-- /examMainView -->
     </div><!-- /examContent -->
   </div>
 </div><!-- /examPage -->
@@ -343,7 +347,7 @@
 <div class="page" id="aboutPage">
   <div class="about-wrap">
     <div class="about-h1">Q<em>T</em>rack</div>
-    <div class="about-version">Version 1.2.4 · Beta · qttrack.vercel.app</div>
+    <div class="about-version">Version 1.2.5 · Beta · qttrack.vercel.app</div>
 
     <div class="about-subtabs">
       <button class="about-subtab-btn active" id="aboutSubtab_general" onclick="setAboutSubtab('general')">General</button>
@@ -467,6 +471,15 @@
         <span class="cl-patch-num">1.2.4</span>
         <ul class="cl-items">
           <li>Fixed: in Paper In-Depth Breakdown, the red "Marks lost" bars now show only marks lost to negative marking (the −1s), not full marks minus score. The older full-marks-minus-score figure in the chapter tables and summary is now called "Marks missed" so the two are never confused</li>
+        </ul>
+      </div>
+      <div class="cl-patch">
+        <span class="cl-patch-num">1.2.5</span>
+        <ul class="cl-items">
+          <li>New: table headings now stay pinned under the top bar while you scroll through a long table (Paper Breakdown and Chapter Analytics) and release by themselves when the table ends</li>
+          <li>New: Exam Analytics → Chapter analytics. Chapter-wise and topic-wise totals (questions asked, attempted, right, wrong, skipped, accuracy) added up from every paper you ever saved from Paper In-Depth Breakdown. Same password as Exam Analytics. The chapter breakdown has moved there from Paper Breakdown</li>
+          <li>New: fixed topic list for every chapter (from the Revision Planner topics). The ChatGPT prompt now makes it pick topics from that list, look-alike names are merged into one, and a topic that doesn't fit is flagged with the fix-prompt tool, so the same topic never shows up twice under different names</li>
+          <li>New: Potential score in Paper Breakdown — your score if 15%, 30%, 50% or all of your wrong answers had been right, with your real score shown as an overlapping dark bar</li>
         </ul>
       </div>
     </div>
@@ -779,7 +792,7 @@
 <footer>
   <span>Made by Arnav Anand</span>
   <span style="color:var(--muted2)">·</span>
-  <span>QTrack 1.2.4</span>
+  <span>QTrack 1.2.5</span>
   <span style="color:var(--muted2)">·</span>
   <button class="footer-feedback" onclick="openModal('feedbackModal')">Feedback</button>
   <button class="footer-feedback" onclick="openModal('bugModal')">Report Bug</button>
@@ -792,7 +805,7 @@
   <div class="terms-page-inner">
     <button class="terms-back-btn" onclick="closeTermsPage()">← Back to QTrack</button>
     <h1>Terms &amp; Conditions</h1>
-    <p class="terms-updated">Last updated with QTrack v1.2.4</p>
+    <p class="terms-updated">Last updated with QTrack v1.2.5</p>
 
     <p>These Terms &amp; Conditions ("Terms") govern your access to and use of QTrack (the "App"), a shared, informal question- and progress-tracking tool built and maintained independently. By opening, browsing, or using the App in any way, you agree to be bound by these Terms in full. If you do not agree with any part of these Terms, you should stop using the App immediately.</p>
 
@@ -1176,6 +1189,9 @@
 <script src="/revision-data.js"></script>
 <script src="/revision.js"></script>
 <script src="/deadline.js"></script>
+<script src="/topic-catalog.js"></script>
+<script src="/chapter-analytics.js"></script>
+<script src="/sticky.js"></script>
 </body>
 </html>
 

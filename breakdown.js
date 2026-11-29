@@ -185,6 +185,7 @@ function insights(sub, chap) {
 }
 /* ── help (the “?” buttons) ── */
 const HELP = {
+  pot: `<b>Potential score</b><br>Take your wrong answers. A wrong answer cost you its negative mark <i>and</i> the full marks you would have got by being right. This chart shows your total if 15%, 30%, 50% or all of them had been right. The faint wide bar behind is the potential score; the dark bar in front is your real score, so the gap is your gain. It is a what-if, not a promise — it only counts questions you actually attempted.`,
   load: `<b>How to bring your paper in</b><ol><li>Open pdf2cbt and go to <b>Test Results → My Tests</b> (left menu).</li><li>Tap your test, then tap <b>Export</b>. A small <code>.json</code> file downloads.</li><li>Come back here and tap <b>Upload pdf2cbt export</b>, then pick that file. <i>Or</i> open the file, select everything, copy it, paste it in the box and tap <b>Analyse pasted data</b>.</li></ol>No pdf2cbt? Paste one line per question: <code>1, Physics, C, 85</code> = question, subject, result (C right / W wrong / U skipped), seconds spent.<br>If it says it can’t read your file, send its first 30 lines to the developer.<br><br><b>Paper difficulty:</b> rate how hard the paper felt compared with a real JEE Main. It changes the <i>Predictive</i> percentile (not the <i>Estimated</i> band).<br><br><b>Tip:</b> the demo is never saved. Close it any time with <b>Close demo</b>.`,
   tag: `<b>Let ChatGPT sort the questions for you (no manual tagging)</b><ol><li>Tap <b>Copy prompt</b> (the glowing button).</li><li>Open ChatGPT, attach your question paper (PDF or screenshots) and paste the prompt. Send.</li><li>ChatGPT replies with one line per question, like <code>Physics | Kinematics | Projectile motion</code>.</li><li>Copy its reply, paste it in the box here and tap <b>Apply chapters</b>.</li></ol>Extra words from ChatGPT are fine — lines in the wrong format are ignored. If the line counts don’t match, tell ChatGPT: “give exactly one line per question”. If it struggles with the whole paper, do one subject at a time and paste the replies together.<br><br><b>If ChatGPT makes a mistake</b> (a wrong chapter name, a missing line, an unreadable question), Qtrack points out exactly which questions are affected and gives a short <b>fix prompt</b>. Copy it, send it to ChatGPT, paste the short reply into the same box and tap Apply again — only those questions change.`,
   key: `<b>Only needed if your export has no correct answers.</b> pdf2cbt marks a test only when you give it an answer key, and its key tool is built for typing answers in by hand — so instead Qtrack takes the key itself.<ol><li>Tap <b>Copy answer-key prompt</b>.</li><li>Give ChatGPT the prompt plus your answer-key PDF (or the solved paper).</li><li>Paste its reply below and tap <b>Apply answer key</b>. Qtrack compares it with the options you chose and re-marks the paper (+4 right, −1 wrong for options; no penalty for numericals).</li></ol>This works only if your export contains the answers <i>you selected</i> (check after applying — it will tell you). Like the chapter tags, if ChatGPT gives a line that isn’t a valid answer or skips questions, Qtrack lists them and gives a copyable fix prompt.`,
@@ -214,9 +215,12 @@ Rules:
 3. Subject must be Physics, Chemistry or Mathematics.
 4. Chapter MUST be copied exactly from this list for that subject:
 ${SUBS.map(k => `${k}: ${Object.keys(BD_DB[k]).join(' | ')}`).join('\n')}
-5. Topic: 2–4 words of your choice. If a question mixes chapters, choose the main one.
+5. Topic: copy it EXACTLY from the topic list of the chapter you chose (lists are at the end of this message). Only if nothing in that chapter's list fits, write NEW: followed by 2–4 words. Never invent a second name for a topic that is already in the list. If a question mixes chapters, choose the main one.
 6. If you cannot read a question, write: Subject | Unknown | Unknown
-7. No numbering, no headings, no explanations, no blank lines — only the lines. Give the final answer as plain text.`;
+7. No numbering, no headings, no explanations, no blank lines — only the lines. Give the final answer as plain text.
+
+TOPIC LISTS (Chapter: topic ; topic ; ...)
+${SUBS.map(k => `${k}\n${tcPromptList(k)}`).join('\n\n')}`;
 }
 function buildKeyPrompt() {
   return `You are a JEE expert. I am attaching the ANSWER KEY (or the solved paper) of a JEE paper. Give me the correct answer for EVERY question.
@@ -273,7 +277,10 @@ function buildFix(old, patched, bad, mism, fullList) {   // keeps earlier unsolv
 const fixLines = fx => fx.redo.map(r => `${r.sub}: the paper has ${r.need} questions but the reply had ${r.have} lines, so lines no longer match questions — give ALL ${r.need} again (Q1 to Q${r.need})`).concat(fx.items.map(b => `${b.sub} Q${b.pos}: ${b.why}`));
 function fixPrompt(fx, kind) {
   const subs = [...new Set(fx.redo.map(r => r.sub).concat(fx.items.map(b => b.sub)))];
-  const list = kind === 'tag' ? `\n\nChapter must be copied exactly from this list:\n${subs.filter(k => BD_DB[k]).map(k => `${k}: ${Object.keys(BD_DB[k]).join(' | ')}`).join('\n')}` : '';
+  const chSubs = [...new Set(fx.redo.map(r => r.sub).concat(fx.items.filter(b => !b.tl).map(b => b.sub)))], tls = [...new Set(fx.items.filter(b => b.tl).map(b => b.tl))], redoSubs = fx.redo.map(r => r.sub);
+  const list = kind === 'tag' ? (chSubs.length ? `\n\nChapter must be copied exactly from this list:\n${chSubs.filter(k => BD_DB[k]).map(k => `${k}: ${Object.keys(BD_DB[k]).join(' | ')}`).join('\n')}` : '') +
+    (redoSubs.length ? `\n\nTopic must be copied exactly from the list of its chapter (or write NEW: and a short name):\n${redoSubs.filter(k => BD_DB[k]).map(tcPromptList).join('\n')}` : '') +
+    (tls.length ? `\n\nAllowed topics for the chapters in question (copy exactly, or write NEW: and a short name if none fits):\n${tls.map(k => { const [sb, ch] = k.split('|'); return ch + ': ' + tcCatalog(sb, ch).map(x => x.name).join(' ; '); }).join('\n')}` : '') : '';
   const fmt = kind === 'tag' ? 'Subject | Q number | Chapter | Topic\nExample: Physics | Q12 | Kinematics | Projectile motion\nIf you cannot read a question write: Subject | Q number | Unknown | Unknown' : 'Subject | Q number | Answer\nExample: Physics | Q12 | B   (numerical answers: Chemistry | Q27 | 3.5)\nIf a question was dropped write: Subject | Q number | DROPPED';
   return `Your previous reply for my JEE paper ${kind === 'tag' ? '(chapter tagging)' : '(answer key)'} had problems. Fix ONLY the questions listed below — do not repeat the others.\n\nProblems:\n${fixLines(fx).map(x => '- ' + x).join('\n')}${list}\n\nFormat — one line per question listed above, using the | symbol and the question number (Q number = its position within its subject in the paper):\n${fmt}\nNo headings, no explanations, plain text only.`;
 }
@@ -281,15 +288,19 @@ const fixBox = (fx, kind) => !fx ? '' : `<div class="bd-note bd-warn"><b>⚠ ${f
   <div class="bd-step">${copyBtn('bdFix' + kind + 'Btn', 'Copy fix prompt', 'bdCopyFix' + kind)}<span class="bd-sm">send it to ChatGPT in the same chat, then paste its short reply in the box above and tap Apply again</span></div>
   <textarea id="bdFix${kind}" class="bd-off" readonly tabindex="-1" aria-hidden="true">${E(fixPrompt(fx, kind.toLowerCase()))}</textarea>`;
 
+function setTopic(id, key, text) {   // store the catalogue name, so one topic always has one name
+  const [sb, ch] = key.split('|'), t = tcResolve(sb, ch, text); S.topics[id] = t.name;
+  return t.kind === 'unlisted' ? { bad: `topic “${t.name}” is not in the topic list for ${ch} — pick the closest one from that list, or write NEW: and a short name if none fits` } : {};
+}
 function applyTags(text) {
   const all = lines(text, 2); if (!all.length) { S.tagMsg = 'No usable lines found. Each line must look like: Physics | Kinematics | Projectile motion'; S.tagWarn = true; return render(); }
   const patch = all.filter(isPatch), rows = all.filter(r => !isPatch(r)), pos = posMap(), mism = mismatch(rows), bad = [], patched = new Set();
   let ok = 0;
   const why = c => /^(unknown|\?|)$/i.test(c.trim()) ? 'could not be identified — look at the paper again' : `chapter “${c}” is not in the allowed list`;
-  if (rows.length) assign(rows, (q, r) => { const c = matchCh(subOf(r[0]), r[1] || ''); if (c) { S.tags[q.id] = c; S.topics[q.id] = r[2] || ''; ok++; } else bad.push({ sub: q.sub, pos: pos[q.id], why: why(r[1] || '') }); });
+  if (rows.length) assign(rows, (q, r) => { const c = matchCh(subOf(r[0]), r[1] || ''); if (c) { S.tags[q.id] = c; ok++; const tr = setTopic(q.id, c, r[2]); if (tr.bad) bad.push({ sub: q.sub, pos: pos[q.id], why: tr.bad, tl: c }); } else bad.push({ sub: q.sub, pos: pos[q.id], why: why(r[1] || '') }); });
   patch.forEach(r => { const sb = subOf(r[0]), num = +r[1].slice(1), q = patchTarget(sb, num);
     if (!q) { bad.push({ sub: sb, pos: num, why: 'that question number is not in the paper' }); return; }
-    const c = matchCh(sb, r[2] || ''); if (c) { S.tags[q.id] = c; S.topics[q.id] = r[3] || ''; ok++; patched.add(sb + '|' + num); } else bad.push({ sub: sb, pos: num, why: why(r[2] || '') }); });
+    const c = matchCh(sb, r[2] || ''); if (c) { S.tags[q.id] = c; ok++; const tr = setTopic(q.id, c, r[3]); if (tr.bad) bad.push({ sub: sb, pos: num, why: tr.bad, tl: c }); else patched.add(sb + '|' + num); } else bad.push({ sub: sb, pos: num, why: why(r[2] || '') }); });
   S.fixTag = buildFix(S.fixTag, patched, bad, mism, rows.length > 0);
   S.tagMsg = `Tagged ${ok} questions${patch.length ? ' from the corrected lines' : ''}.` + (S.fixTag ? ' ⚠ Problems found in the reply — see below.' : '');
   S.tagWarn = !!S.fixTag; save(); render();
@@ -373,13 +384,18 @@ function timeCard() {
   <div class="bd-two2"><div class="bd-chart" style="height:220px"><canvas id="bdTimeBar"></canvas></div><div class="bd-chart" style="height:220px"><canvas id="bdTimeDough"></canvas></div></div>
   <div class="bd-sh">Where you probably got stuck (long-time questions)</div><div class="bd-note" style="margin:-.2rem 0 .4rem">Q numbers count within each subject. “Likely confused” = a long time that ended wrong or skipped.</div>${byQ(spk, q => `${fT(q.t)} <span class="bd-sm2">(${(q.t / mean[q.sub]).toFixed(1)}× your ${q.sub} average)</span> · ${q.c === 'W' ? '<span class="bd-o W">wrong ✗ — likely confused</span>' : q.c === 'U' ? '<span class="bd-o U">skipped — likely confused</span>' : oc2(q)}${S.tags[q.id] ? ' · ' + E(nm(S.tags[q.id])) : ''}`)}</div>`;
 }
+/* potential score: what the paper would score if x% of the wrong answers had been right */
+function potData(T) {
+  const mxo = q => isNaN(q.mx) ? POS : q.mx, w = S.qs.filter(q => q.c === 'W'), gain = w.reduce((a, q) => a + mxo(q) - q.mk, 0);
+  return { cur: T.got, W: w.length, gain, pts: [0, .15, .3, .5, 1].map(x => Math.round((T.got + gain * x) * 10) / 10) };
+}
+function potCard(T) {
+  const p = potData(T), head = `<div class="bd-card"><div class="bd-h">Potential score ${hq('pot')}</div>${hp('pot')}`;
+  if (!p.W) return head + '<div class="bd-note">You have no wrong answers in this paper, so cutting errors would not change the score. Your next gains come from attempting more.</div></div>';
+  return head + `<div class="bd-sm" style="margin-bottom:.5rem">Each of your ${p.W} wrong answers cost you marks twice: the negative marks you lost, and the marks you would have earned. Bars show your score if that share of mistakes had been correct. The dark inner bar is what you really scored.</div><div class="bd-chart" style="height:260px"><canvas id="bdPotChart"></canvas></div></div>`;
+}
 function chapCard(chap, tagged) {
-  const head = `<div class="bd-card"><div class="bd-h">Chapter breakdown ${hq('chap')}</div>${hp('chap')}`;
-  if (!tagged) return head + `<div class="bd-note">Tag your chapters in step 2 above to unlock this (0 of ${S.qs.length} tagged).</div></div>`;
-  return head + `<div class="bd-tw"><table class="bd-t"><tr><th>Chapter</th><th>Qs</th><th>✓</th><th>✗</th><th>Skip</th><th>Acc.</th><th>Avg time</th><th>Marks missed</th><th>Verdict</th></tr>${chap.map(a => {
-    const st = status(a), tp = st === 'weak' ? (BD_DB[a.k.split('|')[0]] || {})[nm(a.k)] : '';
-    return `<tr><td>${E(nm(a.k))}<div class="bd-sm">${a.k.split('|')[0]}${tp ? ' · revise: ' + E(tp.split(';').slice(0, 3).join(';')) : ''}</div></td><td>${a.n}</td><td>${a.C}</td><td>${a.W}</td><td>${a.U}</td><td>${a.acc == null ? '–' : Math.round(a.acc) + '%'}</td><td>${fT(a.avgT)}</td><td>${a.lost}</td><td><span class="bd-chip ${st}">${LBL[st]}</span></td></tr>`; }).join('')}</table></div>
-  <div class="bd-chart" style="height:${Math.max(180, chap.length * 26 + 40)}px"><canvas id="bdChapChart"></canvas></div>${tagged < S.qs.length ? `<div class="bd-note">${S.qs.length - tagged} untagged questions are left out of this table.</div>` : ''}</div>`;
+  return `<div class="bd-card"><div class="bd-h">Chapter &amp; topic breakdown</div><div class="bd-note">Chapter-wise and topic-wise numbers now live in <b>Exam Analytics → Chapter Analytics</b>, where every paper you save is added up together. ${tagged ? 'Tap <b>＋ Save</b> above to add this paper to it.' : 'Tag your chapters in step 2, then save the paper.'}</div></div>`;
 }
 function introCard(sub, chap, T, tagged) {
   const qs = S.qs, lab = {}, cn = {}; qs.forEach(q => { cn[q.sub] = (cn[q.sub] || 0) + 1; lab[q.id] = q.sub[0] + cn[q.sub]; });
@@ -415,13 +431,20 @@ function analysis() {
   prep(); const qs = S.qs, sub = agg(q => q.sub), chap = agg(q => S.tags[q.id]).sort((a, b) => b.lost - a.lost), T = agg(() => 'all')[0], tagged = qs.filter(q => S.tags[q.id]).length;
   const tile = (l, v, x) => `<div class="bd-tile"><div class="bd-tl">${l}</div><div class="bd-tv">${v}</div><div class="bd-ts">${x}</div></div>`;
   const strip = `<div class="bd-strip">${tile('Score', `${T.got}/${T.max}`, `${Math.round(T.got / T.max * 100)}% of full marks`)}${tile('Accuracy', T.acc == null ? '–' : Math.round(T.acc) + '%', `${T.C} ✓ · ${T.W} ✗ · ${T.U} skipped`)}${tile('Attempted', `${T.att}/${T.n}`, `${Math.round(T.att / T.n * 100)}% attempt rate`)}${tile('Negative marks', '−' + T.neg, 'lost to wrong answers')}${tile('Time', fT(T.tt), `avg ${fT(T.avgT)} / question`)}</div>`;
-  return { h: strip + (pyqSh() ? pyqCard(T) : predCard(T) + rangeCard(T)) + subjCard(sub) + timeCard() + chapCard(chap, tagged) + introCard(sub, chap, T, tagged), sub, chap };
+  return { h: strip + (pyqSh() ? pyqCard(T) : predCard(T) + rangeCard(T)) + subjCard(sub) + potCard(T) + timeCard() + chapCard(chap, tagged) + introCard(sub, chap, T, tagged), sub, chap };
 }
 function drawCharts(sub, chap) {
   if (typeof Chart === 'undefined') return; charts.forEach(c => c.destroy()); charts = [];
   const tick = { color: '#7d93b8' }, grid = { color: 'rgba(28,49,88,.7)' }, leg = { labels: { color: '#7d93b8', boxWidth: 10 } }, base = { responsive: true, maintainAspectRatio: false, plugins: { legend: leg } }, xy = (yt) => ({ x: { ticks: tick, grid }, y: { ticks: tick, grid, beginAtZero: true, title: yt ? { display: true, text: yt, color: '#7d93b8' } : undefined } });
   const mk = (id, cfg) => { const el = $(id); if (el) charts.push(new Chart(el, cfg)); };
   mk('bdSubChart', { type: 'bar', data: { labels: sub.map(x => x.k), datasets: [{ label: 'Marks scored', data: sub.map(x => x.got), backgroundColor: '#3b82f6' }, { label: 'Marks lost (negative marking)', data: sub.map(x => x.neg), backgroundColor: '#ef4444' }] }, options: { ...base, scales: xy() } });
+  const P = potData(agg(() => 'all')[0]);
+  if (P.W) mk('bdPotChart', { type: 'bar', data: { labels: ['Your score', ['15% fewer', 'errors'], ['30% fewer', 'errors'], ['50% fewer', 'errors'], ['No errors', '(100%)']],
+      datasets: [{ label: 'Potential score', data: P.pts, backgroundColor: ['rgba(59,130,246,.45)', 'rgba(34,197,94,.45)', 'rgba(34,197,94,.55)', 'rgba(34,197,94,.65)', 'rgba(34,197,94,.8)'], borderColor: '#22c55e', borderWidth: 1, barPercentage: .9, categoryPercentage: .8, grouped: false, order: 1 },
+        { label: 'Your actual score', data: P.pts.map(() => P.cur), backgroundColor: '#2563eb', barPercentage: .5, categoryPercentage: .8, grouped: false, order: 0 }] },
+    options: { ...base, layout: { padding: { top: 22 } }, scales: { x: { ticks: tick, grid }, y: { ticks: tick, grid, suggestedMax: Math.ceil(P.pts[4] * 1.1) } } },
+    plugins: [{ id: 'potLabels', afterDatasetsDraw(ch) { const c = ch.ctx; c.save(); c.fillStyle = '#e6edf9'; c.font = '700 11px sans-serif'; c.textAlign = 'center';
+      ch.getDatasetMeta(0).data.forEach((b, i) => c.fillText(i ? `${P.pts[i]} (+${Math.round((P.pts[i] - P.cur) * 10) / 10})` : String(P.pts[0]), b.x, b.y - 6)); c.restore(); } }] });
   if (TC.line) { mk('bdTimeLine', { type: 'line', data: TC.line, options: { ...base, scales: { x: { ticks: tick, grid, title: { display: true, text: 'Question number in section', color: '#7d93b8' } }, y: { ticks: tick, grid, beginAtZero: true, title: { display: true, text: 'Minutes', color: '#7d93b8' } } } } });
     mk('bdTimeBar', { type: 'bar', data: TC.bar, options: { ...base, scales: xy('Minutes') } }); mk('bdTimeDough', { type: 'doughnut', data: TC.dough, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: leg, title: { display: true, text: 'Where your time went', color: '#7d93b8' } } } }); }
   const cc = chap.filter(x => x.att); if (cc.length) { cc.sort((p, q) => p.acc - q.acc);

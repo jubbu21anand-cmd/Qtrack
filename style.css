@@ -874,3 +874,29 @@ footer { text-align: center; padding: 1.25rem 1rem 1rem; font-size: .58rem; lett
 .rv-legend { display: flex; align-items: center; gap: 4px; justify-content: center; font-size: .66rem; color: var(--rv-muted); margin-top: .4rem; }
 .rv-legend .rv-fire { margin-left: 0; }
 @media (max-width: 520px) { .rev-wrap { --rv-cw: 36px; } .rv-colhead { font-size: .4rem; } .rv-tname { padding-left: 1.1rem; } .rv-cell input { width: 15px; height: 15px; } }
+
+/* ═══ 1.2.5 additions ═══ */
+/* pinned table heading (sticky.js) */
+.sticky-ghost { position: fixed; z-index: 120; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.35); pointer-events: none; }
+.sg-in { will-change: transform; }
+.sg-in table { border-collapse: collapse; table-layout: fixed; margin: 0 !important; }
+/* Chapter Analytics */
+.ca-top { margin-bottom: .8rem; }
+.ca-note { font-size: .68rem; color: var(--ex-muted); margin-bottom: .6rem; }
+.ca-controls { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.ca-select { background: var(--ex-surface2); border: 1px solid var(--ex-border); color: var(--ex-text); border-radius: 8px; padding: 6px 9px; font-family: 'Syne', sans-serif; font-size: .66rem; font-weight: 700; }
+.ca-tw { overflow-x: auto; }
+.ca-t { width: 100%; border-collapse: collapse; font-size: .7rem; }
+.ca-t th { text-align: left; font-size: .54rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ex-muted); padding: .45rem .4rem; border-bottom: 1px solid var(--ex-border); white-space: nowrap; background: var(--ex-surface); }
+.ca-t td { padding: .5rem .4rem; border-bottom: 1px solid rgba(31,74,48,.6); font-family: 'DM Mono', monospace; }
+.ca-t td:first-child { font-family: 'Syne', sans-serif; font-weight: 700; min-width: 150px; }
+.ca-ch { cursor: pointer; }
+.ca-ch:hover { background: rgba(34,197,94,.06); }
+.ca-tp td { background: rgba(0,0,0,.2); font-size: .64rem; }
+.ca-tp td:first-child { font-weight: 600; }
+.ca-ind { padding-left: 1.1rem; display: block; }
+.ca-sm { color: var(--ex-muted); font-size: .54rem; font-weight: 600; font-family: 'Syne', sans-serif; }
+.ca-chev { display: inline-block; color: var(--ex-muted); font-size: .65rem; margin-right: .4rem; transform: rotate(-90deg); transition: transform .2s; }
+.ca-chev.open { transform: none; }
+.ca-tag { font-size: .48rem; font-weight: 700; color: var(--ex-green); border: 1px solid var(--ex-green2); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+.ca-good { color: #22c55e; } .ca-mid { color: #eab308; } .ca-bad { color: #ef4444; }

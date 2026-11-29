@@ -192,6 +192,11 @@ function renderExamPage() {
   if (content) content.style.display = '';
   if (lockedScreen) lockedScreen.style.display = 'none';
 
+  renderExamViewToggle();
+  const mt = document.getElementById('examModeToggle'), mv = document.getElementById('examMainView'), cv = document.getElementById('examChapView');
+  if (mt) mt.style.display = examView === 'chapters' ? 'none' : '';
+  if (examView === 'chapters') { if (mv) mv.style.display = 'none'; if (cv) cv.style.display = 'block'; renderChapterAnalytics(); return; }
+  if (mv) mv.style.display = ''; if (cv) cv.style.display = 'none';
   const tests = examTestsForMode();
   renderExamOverview(tests);
   renderExamTestsGrid(tests);
