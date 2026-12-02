@@ -14,7 +14,7 @@
   function hide() { if (ghost) ghost.style.display = 'none'; cur = null; sig = ''; }
   function update() {
     raf = 0; if (!ghost) make();
-    const T = top(), tables = document.querySelectorAll('.page.active table.bd-t, .page.active table.ca-t');
+    const T = top(), tables = document.querySelectorAll('.page.active table.bd-t, .page.active table.ca-t, .page.active table.qv-t');
     for (const t of tables) {
       if (t.rows.length < 7 || !t.rows[0].querySelector('th')) continue;
       const r = t.getBoundingClientRect(), hh = t.rows[0].getBoundingClientRect().height;

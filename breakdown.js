@@ -68,10 +68,10 @@ function pdf2cbt(root) {
     const c = /incorrect|wrong/.test(st) ? 'W' : /^correct/.test(st) ? 'C' : /partial/.test(st) ? 'P' : /drop|bonus/.test(st) ? 'D' : 'U';
     return { id: String(q.queId), n: i + 1, sub: /phy/i.test(sb) ? 'Physics' : /chem/i.test(sb) ? 'Chemistry' : /math/i.test(sb) ? 'Mathematics' : 'Other', c,
       mk: Number(q.result.marks) || 0, mx: q.marks && q.marks.cm != null ? Number(q.marks.cm) : NaN, t: q.timeSpent == null ? NaN : Number(q.timeSpent), ya: q.answer == null ? '' : q.answer,
-      ca: q.result.correctAnswer == null ? null : q.result.correctAnswer, ty: q.type || '', pd: Array.isArray(q.pdfData) ? q.pdfData.filter(p => p && p.page).map(p => ({ page: p.page, x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2 })) : [] }; });
+      ca: q.result.correctAnswer == null ? null : q.result.correctAnswer, ty: q.type || '' }; });
   const ov = t.testResultOverview && t.testResultOverview.overview, got = qs.reduce((a, q) => a + q.mk, 0);
   const chk = ov && ov.marksObtained && ov.marksObtained.all != null ? (ov.marksObtained.all === got ? ' · marks match pdf2cbt’s own total ✓' : ` · ⚠ our total ${got} differs from pdf2cbt’s ${ov.marksObtained.all}`) : '';
-  return { qs, hash: (t.testConfig && t.testConfig.pdfFileHash) || '', name: (t.testConfig && t.testConfig.testName) || '', info: `Loaded ${qs.length} questions from pdf2cbt${chk}` };
+  return { qs, name: (t.testConfig && t.testConfig.testName) || '', info: `Loaded ${qs.length} questions from pdf2cbt${chk}` };
 }
 function ingest(text) {
   let arr, direct = null;
@@ -79,7 +79,7 @@ function ingest(text) {
   const qs = direct ? direct.qs : (arr && arr.length >= 3 ? toQs(arr) : []);
   if (!qs.length) { S.err = 'Could not find question rows. Paste the first ~30 lines of the file to Claude so the reader can be adjusted.'; return render(); }
   const hit = direct ? [] : Object.keys(K).filter(k => pick(arr[0], K[k]) !== undefined);
-  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', fixTag: null, fixKey: null, savedId: null, savedUid: null, sample: false, err: '', tname: direct ? direct.name : '', pdfHash: direct ? direct.hash : '', info: direct ? direct.info : `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
+  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', fixTag: null, fixKey: null, savedId: null, savedUid: null, sample: false, err: '', tname: direct ? direct.name : '', info: direct ? direct.info : `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
   save(); render();
 }
 function makeSample() {
@@ -514,7 +514,7 @@ function saveDraft() {
 }
 const $v = id => ($(id) || {}).value;
 /* compact copy of the paper, stored inside the Exam Analytics test so it can be re-opened later */
-function bdPack() { return { d: S.diff, p: S.pyq || null, h: S.pdfHash || '', q: S.qs.map(q => ({ a: q.ya === '' || q.ya == null ? null : q.ya, k: q.ca == null ? null : q.ca, y: q.ty || '', pd: (q.pd || []).map(p => [p.page, Math.round(p.x1), Math.round(p.y1), Math.round(p.x2), Math.round(p.y2)]), s: q.sub, c: q.c, m: q.mk, x: isNaN(q.mx) ? null : q.mx, t: isNaN(q.t) ? null : Math.round(q.t), g: S.tags[q.id] || '', o: S.topics[q.id] || '' })) }; }
+function bdPack() { return { d: S.diff, p: S.pyq || null, q: S.qs.map(q => ({ a: q.ya === '' || q.ya == null ? null : q.ya, k: q.ca == null ? null : q.ca, y: q.ty || '', s: q.sub, c: q.c, m: q.mk, x: isNaN(q.mx) ? null : q.mx, t: isNaN(q.t) ? null : Math.round(q.t), g: S.tags[q.id] || '', o: S.topics[q.id] || '' })) }; }
 function curPct() { if (SV.pyq) { const r = pyqInfo(SV.T.got, SV.T.max); return r.low ? null : Math.round(r.p * 100) / 100; } const p = pInfo(SV.T.got, SV.T.max, SV.diff).pre; return p.low ? null : Math.round(p.med * 10) / 10; }
 function updPct() { SV.cur = curPct(); if (!SV.edited) $('bdsPct').value = SV.cur == null ? '' : (SV.pyq ? SV.cur.toFixed(2) : SV.cur); const e = SV.pyq ? null : pInfo(SV.T.got, SV.T.max, SV.diff).pre;
   $('bdsHint').textContent = SV.cur == null ? 'Below 90 isn’t final — we leave the percentile blank. Enter your real percentile if you know it, or save without one.' : SV.pyq ? `PYQ estimate for ${pyqName(SV.pyq)}: ≈ ${SV.cur.toFixed(2)}. Edit it if you know your real percentile.` : `Estimated for a ${SV.diff} paper: ≈ ${f1(e.med)} (middle half ${f1(e.lo)} – ${f1(e.hi)}). Edit it if you know your real percentile.`; }
@@ -582,8 +582,8 @@ Object.assign(window, {
   bdLoadTest(id) {
     const t = ((typeof state !== 'undefined' && state.exams && state.exams.tests) || {})[id]; if (!t || !t.bdData) return;
     const b = t.bdData, qs = [], tags = {}, topics = {};
-    (b.q || []).forEach((r, i) => { const k = 'q' + (i + 1); qs.push({ id: k, n: i + 1, sub: r.s, c: r.c, mk: r.m || 0, mx: r.x == null ? NaN : r.x, t: r.t == null ? NaN : r.t, ya: r.a == null ? '' : r.a, ca: r.k == null ? null : r.k, ty: r.y || '', pd: (r.pd || []).map(a => ({ page: a[0], x1: a[1], y1: a[2], x2: a[3], y2: a[4] })) }); if (r.g) tags[k] = r.g; if (r.o) topics[k] = r.o; });
-    S = Object.assign(blank(b.d || 'moderate'), { qs, tags, topics, pyq: b.p || null, pdfHash: b.h || '', savedId: id, savedUid: t.ownerUid, info: 'Opened from Exam Analytics: ' + t.name }); armed = false; save(); showPage('breakdownPage', 'breakdownNav'); },
+    (b.q || []).forEach((r, i) => { const k = 'q' + (i + 1); qs.push({ id: k, n: i + 1, sub: r.s, c: r.c, mk: r.m || 0, mx: r.x == null ? NaN : r.x, t: r.t == null ? NaN : r.t, ya: r.a == null ? '' : r.a, ca: r.k == null ? null : r.k, ty: r.y || '' }); if (r.g) tags[k] = r.g; if (r.o) topics[k] = r.o; });
+    S = Object.assign(blank(b.d || 'moderate'), { qs, tags, topics, pyq: b.p || null, savedId: id, savedUid: t.ownerUid, info: 'Opened from Exam Analytics: ' + t.name }); armed = false; save(); showPage('breakdownPage', 'breakdownNav'); },
   bdOpenExam() { if (!S.savedId || typeof showPage !== 'function') return; examUid = S.savedUid; examMode = 'jee'; examSelTestId = S.savedId; showPage('examPage', 'examNav'); },
   __bd: { ingest, agg, toQs, find, csv, applyTags, applyKey, buildPrompt, buildKeyPrompt, matchCh, pInfo, judge, saveDraft, UNIT, SH, shiftPct, marksAt, ladder, pyqInfo, pctOf, summary, S: () => S, SAVED: () => SAVED }
 });
