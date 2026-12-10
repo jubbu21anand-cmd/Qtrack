@@ -16,7 +16,7 @@
     <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
-    <div class="logo">Q<em>T</em>rack <span class="beta-tag">beta</span> <sub>1.2.8</sub></div>
+    <div class="logo">Q<em>T</em>rack <span class="beta-tag">beta</span> <sub>1.2.9</sub></div>
   </div>
   <div class="header-right">
     <div class="sync-wrap"><span id="syncDot"></span><span id="syncLabel">—</span></div>
@@ -60,7 +60,7 @@
     <button class="nav-item" onclick="openModal('customiseModal');closeSidebar()">Customise</button>
     <button class="nav-item" onclick="openModal('sessionModal');closeSidebar()">Session</button>
   </div>
-  <div class="sidebar-foot">QTrack <span id="sidebarVersionTag">1.2.8</span> · Beta · qttrack.vercel.app</div>
+  <div class="sidebar-foot">QTrack <span id="sidebarVersionTag">1.2.9</span> · Beta · qttrack.vercel.app</div>
 </nav>
 
 <!-- ═══ PAGES ════════════════════════════════════════════════ -->
@@ -248,6 +248,8 @@
       <div class="exam-title">Exam <em>Analytics</em></div>
       <button class="add-q-btn ex-add-btn" onclick="openExamModal()">+ Add Test</button>
     </div>
+    <div style="margin:0 0 .6rem"><button class="exam-analysis-toggle-btn" id="examPredToggleBtn" onclick="toggleExamPred()">Percentile predictor</button></div>
+    <div id="examPredBlock" style="display:none"></div>
     <div class="exam-chip-row" id="examChipRow"></div>
     <div class="exam-mode-toggle" id="examModeToggle"></div>
 
@@ -258,15 +260,14 @@
     <div id="examChapView" style="display:none"></div>
     <div id="examMainView">
     <div class="exam-overview-strip" id="examOverviewStrip"></div>
+    <div id="examFinalBox"></div>
 
     <div class="exam-section-title" style="margin:.3rem 0 .5rem">Tests</div>
     <div class="exam-tests-grid" id="examTestsGrid"></div>
 
-    <div class="exam-compare-row" style="gap:.4rem">
-      <button class="exam-analysis-toggle-btn" id="examPredToggleBtn" onclick="toggleExamPred()">Percentile predictor</button>
+    <div class="exam-compare-row">
       <button class="exam-analysis-toggle-btn" id="examCompareToggleBtn" onclick="toggleExamCompare()">Compare</button>
     </div>
-    <div id="examPredBlock" style="display:none"></div>
     <div id="examCompareBlock" style="display:none">
       <div class="exam-section">
         <div class="exam-section-title">Compare against</div>
@@ -349,7 +350,7 @@
 <div class="page" id="aboutPage">
   <div class="about-wrap">
     <div class="about-h1">Q<em>T</em>rack</div>
-    <div class="about-version">Version 1.2.8 · Beta · qttrack.vercel.app</div>
+    <div class="about-version">Version 1.2.9 · Beta · qttrack.vercel.app</div>
 
     <div class="about-subtabs">
       <button class="about-subtab-btn active" id="aboutSubtab_general" onclick="setAboutSubtab('general')">General</button>
@@ -495,6 +496,14 @@
         <ul class="cl-items">
           <li>New: Predictive percentile on every JEE Main test card in Exam Analytics, just below the percentile worked out from rank. It uses the marks-vs-percentile data already built into Paper In-Depth Breakdown and follows the difficulty you set for that paper (Easy / Moderate / Tough). Below the 90th percentile it shows "--"; if no difficulty is set it says "set difficulty"</li>
           <li>New: Percentile predictor in Exam Analytics (JEE tab, next to Compare) — enter your marks out of 300 and the paper difficulty to get a short percentile range and a best single guess. If your marks fall below the 90th percentile it tells you the percentile wasn't enough to determine — nothing under 90 is ever shown</li>
+        </ul>
+      </div>
+      <div class="cl-patch">
+        <span class="cl-patch-num">1.2.9</span>
+        <ul class="cl-items">
+          <li>Changed: the Percentile predictor now sits at the very top of Exam Analytics, above the person selector, and works for everyone — it no longer depends on which person or mode is selected, and it stays usable even when someone's data is locked because it shows nobody's data</li>
+          <li>New: Estimated final percentile (JEE tab, separate for each person). It takes every JEE Main mock of the selected person that has a paper difficulty set, compares each score with past JEE Main shifts of the same difficulty (so a low score on a tough paper counts for more than the same score on an easy one), averages the results and shows the percentile range to expect on the final day, plus the equivalent marks on an average-difficulty paper. A table shows how each mock was counted. Below the 90th percentile it says the percentile wasn't enough to determine</li>
+          <li>New: a Hide / Show button on that card, remembered separately for each person on your device</li>
         </ul>
       </div>
     </div>
@@ -807,7 +816,7 @@
 <footer>
   <span>Made by Arnav Anand</span>
   <span style="color:var(--muted2)">·</span>
-  <span>QTrack 1.2.8</span>
+  <span>QTrack 1.2.9</span>
   <span style="color:var(--muted2)">·</span>
   <button class="footer-feedback" onclick="openModal('feedbackModal')">Feedback</button>
   <button class="footer-feedback" onclick="openModal('bugModal')">Report Bug</button>
@@ -820,7 +829,7 @@
   <div class="terms-page-inner">
     <button class="terms-back-btn" onclick="closeTermsPage()">← Back to QTrack</button>
     <h1>Terms &amp; Conditions</h1>
-    <p class="terms-updated">Last updated with QTrack v1.2.8</p>
+    <p class="terms-updated">Last updated with QTrack v1.2.9</p>
 
     <p>These Terms &amp; Conditions ("Terms") govern your access to and use of QTrack (the "App"), a shared, informal question- and progress-tracking tool built and maintained independently. By opening, browsing, or using the App in any way, you agree to be bound by these Terms in full. If you do not agree with any part of these Terms, you should stop using the App immediately.</p>
 
