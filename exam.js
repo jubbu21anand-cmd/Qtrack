@@ -200,6 +200,7 @@ function renderExamPage() {
   const tests = examTestsForMode();
   renderExamOverview(tests);
   renderExamTestsGrid(tests);
+  renderExamFinal();
   renderExamCharts(tests); // always visible now — no toggle
   renderExamExtra(tests);
   const cbtn = document.getElementById('examCompareToggleBtn');
@@ -451,6 +452,7 @@ function renderExamTestsGrid(tests) {
         <div>Total Marks: <b>${t.totalMarks ?? '—'}</b></div>` : `
         <div>Rank: <b>${t.overallRank ?? '—'}</b> of <b>${t.totalStudents ?? '—'}</b> candidates</div>
         <div>Percentile: <b>${percentile != null ? (t.pctEstimated ? '≈ ' : '') + percentile + '%' : '—'}</b>${t.pctEstimated && percentile != null ? ' <span style="font-size:.62em;opacity:.7" title="Estimated from your marks (Paper In-Depth Breakdown)">est.</span>' : ''}</div>`}
+        ${badge === 'JM' && !isOther ? `<div>Predictive percentile: <b>${examPredCardVal(t)}</b></div>` : ''}
       </div>
       ${t.note ? `<div class="exam-note-box" style="font-size:.62rem;padding:.4rem .5rem">${escHtml(t.note)}</div>` : ''}
       <div class="exam-test-card-actions">
@@ -1058,4 +1060,101 @@ function openExamSummary(id) {
     <div class="es-line"><b>Strong:</b> ${strong.length ? escHtml(strong.join(', ')) : '—'}</div>`;
   document.getElementById('examSumOpen').onclick = () => { closeModal('examSumModal'); bdLoadTest(id); };
   openModal('examSumModal');
+}
+
+
+/* ── Predictive percentile (JEE Main) — reuses the marks-vs-percentile engine inside Paper In-Depth Breakdown (window.__bd) ── */
+let examPredOpen = false, examPredMarks = '', examPredDiff = 'moderate';
+const examPredNorm = d => d === 'mod' ? 'moderate' : (['easy', 'moderate', 'tough'].includes(d) ? d : null);
+const examPredFmt = v => v >= 99.9 ? '99.9+' : v.toFixed(1);
+function examPredPct(got, max, diff) {
+  const d = examPredNorm(diff);
+  if (!d || !max || typeof __bd === 'undefined' || !__bd.pInfo) return null;
+  try { return __bd.pInfo(Number(got) || 0, Number(max), d).pre; } catch (e) { return null; }
+}
+/* text shown on a test card: "--" below the 90th percentile */
+function examPredCardVal(t) {
+  if (!examPredNorm(t.difficulty)) return '<span style="font-size:.9em;opacity:.7" title="Tap Paper Breakdown on this card and pick the paper difficulty">set difficulty</span>';
+  const a = examPredPct(t.obtainedMarks, t.totalMarks, t.difficulty);
+  return !a || a.low ? '--' : '≈ ' + examPredFmt(a.med) + '%';
+}
+function toggleExamPred() { examPredOpen = !examPredOpen; examPredSync(); }
+function examPredSync() {
+  const btn = document.getElementById('examPredToggleBtn'), box = document.getElementById('examPredBlock');
+  if (btn) btn.classList.toggle('active', examPredOpen);
+  if (box) { box.style.display = examPredOpen ? 'block' : 'none'; if (examPredOpen && !box.innerHTML.trim()) renderExamPred(); }
+}
+function examPredSet(v) { examPredMarks = v; examPredCalc(); }
+function examPredDiffSet(d) {
+  examPredDiff = d;
+  ['easy', 'moderate', 'tough'].forEach(k => { const b = document.getElementById('examPredD_' + k); if (b) b.classList.toggle('selected', k === d); });
+  examPredCalc();
+}
+function renderExamPred() {
+  const host = document.getElementById('examPredBlock'); if (!host) return;
+  const D = [['easy', 'Easy', 'easy'], ['moderate', 'Moderate', 'mod'], ['tough', 'Tough', 'tough']];
+  host.innerHTML = `<div class="exam-section">
+    <div class="exam-section-title">Percentile predictor <span class="exam-sub-note">JEE Main · marks out of 300</span></div>
+    <div style="font-size:.6rem;font-weight:700;color:var(--ex-muted);margin-bottom:.3rem">Your marks</div>
+    <input type="number" id="examPredMarks" inputmode="numeric" placeholder="e.g. 165" value="${escHtml(examPredMarks)}" oninput="examPredSet(this.value)"
+      style="width:100%;background:var(--ex-surface2);border:1px solid var(--ex-border);color:var(--ex-text);border-radius:8px;padding:9px 12px;font-family:'DM Mono',monospace;font-size:.85rem;margin-bottom:.7rem;outline:none">
+    <div style="font-size:.6rem;font-weight:700;color:var(--ex-muted);margin-bottom:.3rem">How was the paper?</div>
+    <div class="exam-diff-pick" style="margin-bottom:.6rem">${D.map(([k, l, c]) => `<button class="exam-diff-pick-btn ${c} ${examPredDiff === k ? 'selected' : ''}" id="examPredD_${k}" onclick="examPredDiffSet('${k}')">${l}</button>`).join('')}</div>
+    <div id="examPredOut"></div>
+    <div style="font-size:.58rem;color:var(--ex-muted);line-height:1.5;margin-top:.6rem">Based on the marks-vs-percentile tables of past JEE Main shifts (2021–2026) built into QTrack — the range is the middle half of past shifts of that difficulty. Nothing below the 90th percentile is shown.</div>
+  </div>`;
+  examPredCalc();
+}
+function examPredCalc() {
+  const out = document.getElementById('examPredOut'); if (!out) return;
+  const raw = String(examPredMarks).trim();
+  if (raw === '' || isNaN(Number(raw))) { out.innerHTML = '<div class="exam-empty" style="padding:.8rem">Enter your marks to see the estimate.</div>'; return; }
+  const m = Math.max(-75, Math.min(300, Number(raw)));
+  const a = examPredPct(m, 300, examPredDiff);
+  if (!a) { out.innerHTML = '<div class="exam-empty" style="padding:.8rem">Predictor data not ready — refresh the page and try again.</div>'; return; }
+  if (a.low) { out.innerHTML = '<div class="exam-note-box"><b>Your percentile wasn\'t enough to determine.</b> These marks fall under the 90th-percentile mark of our data, so no estimate is shown. Keep revising and try again.</div>'; return; }
+  const lo = a.lo < 90 ? '90' : examPredFmt(a.lo), hi = examPredFmt(a.hi);
+  out.innerHTML = `<div style="text-align:center;padding:.6rem 0 .2rem"><div style="font-family:'DM Mono',monospace;font-size:1.9rem;font-weight:600;color:var(--ex-green)">${lo} – ${hi}</div>
+    <div style="font-size:.68rem;color:var(--ex-muted);margin-top:3px">best single guess ≈ ${examPredFmt(a.med)} · ${m} marks on a ${examPredDiff} paper</div></div>`;
+}
+
+
+/* ── Estimated final percentile (per person, JEE Main mocks, hide/show remembered per person on this device) ── */
+const examFinalKey = uid => 'qttrack_finalpct_hidden_' + uid;
+function examFinalHidden(uid) { try { return localStorage.getItem(examFinalKey(uid)) === '1'; } catch (e) { return false; } }
+function toggleExamFinal() {
+  const h = !examFinalHidden(examUid);
+  try { localStorage.setItem(examFinalKey(examUid), h ? '1' : '0'); } catch (e) {}
+  renderExamFinal();
+}
+/* marks that a typical past JEE Main paper needed for percentile p (median over all stored shifts) */
+function examTypMarks(p) {
+  const v = __bd.SH.map(s => __bd.marksAt(__bd.ladder(s), Math.min(p, 99.9))).sort((a, b) => a - b);
+  return Math.round(v[v.length >> 1]);
+}
+function renderExamFinal() {
+  const host = document.getElementById('examFinalBox'); if (!host) return;
+  if (examMode !== 'jee') { host.innerHTML = ''; return; }
+  const hidden = examFinalHidden(examUid);
+  const wrap = body => `<div class="exam-section"><div class="exam-section-title" style="display:flex;align-items:center;gap:.5rem;${hidden ? 'margin-bottom:0' : ''}">Estimated final percentile <span class="exam-sub-note">from your JEE Main mocks</span><button class="exam-icon-btn" style="margin-left:auto" onclick="toggleExamFinal()">${hidden ? 'Show' : 'Hide'}</button></div>${hidden ? '' : body}</div>`;
+  if (hidden) { host.innerHTML = wrap(''); return; }
+  const all = Object.values(state.exams.tests).filter(t => (t.mode || 'jee') === 'jee' && t.ownerUid === examUid && examJmJa(t) === 'JM').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const rows = [], skipped = [];
+  all.forEach(t => { const a = examPredPct(t.obtainedMarks, t.totalMarks, t.difficulty); a ? rows.push({ t, a }) : skipped.push(t); });
+  const empty = m => `<div class="exam-empty" style="padding:.8rem">${m}</div>`;
+  if (!all.length) { host.innerHTML = wrap(empty('No JEE Main mocks yet. Add a test, set its type to <b>JEE Main</b> and rate its difficulty.')); return; }
+  if (!rows.length) { host.innerHTML = wrap(empty(`${skipped.length} JEE Main test${skipped.length === 1 ? ' has' : 's have'} no paper difficulty yet. Tap <b>Paper Breakdown</b> on a test card and pick Easy / Moderate / Tough.`)); return; }
+  const avg = k => rows.reduce((s, r) => s + r.a[k], 0) / rows.length, med = avg('med'), lo = avg('lo'), hi = avg('hi');
+  const DL = { easy: 'Easy', moderate: 'Moderate', tough: 'Tough' };
+  const head = med < 90
+    ? `<div class="exam-note-box"><b>Your percentile wasn't enough to determine.</b> Averaged over ${rows.length} JEE Main paper${rows.length === 1 ? '' : 's'} and adjusted for difficulty, you're still under the 90th percentile, so no number is shown. The estimate updates with every mock you add.</div>`
+    : `<div style="text-align:center;padding:.3rem 0 .7rem"><div style="font-family:'DM Mono',monospace;font-size:1.9rem;font-weight:600;color:var(--ex-green)">${lo < 90 ? '90' : examPredFmt(lo)} – ${examPredFmt(hi)}</div>
+       <div style="font-size:.68rem;color:var(--ex-muted);margin-top:3px">best guess ≈ ${examPredFmt(med)} · about ${examTypMarks(med)}/300 on an average-difficulty paper</div></div>`;
+  const table = `<div style="overflow-x:auto;margin-top:.5rem"><table class="exam-subj-table"><tr><th>Test</th><th>Marks</th><th>Paper</th><th>Percentile</th><th>≈ Avg-paper marks</th></tr>${rows.map(({ t, a }) => { const d = examPredNorm(t.difficulty);
+    return `<tr><td>${escHtml(t.name)}</td><td>${t.obtainedMarks ?? 0}/${t.totalMarks ?? 0}</td><td><span class="exam-diff-badge ${d === 'moderate' ? 'mod' : d}">${DL[d]}</span></td><td>${a.low ? '--' : examPredFmt(a.med)}</td><td>${a.low ? '--' : examTypMarks(a.med) + '/300'}</td></tr>`; }).join('')}</table></div>`;
+  const n = [];
+  if (skipped.length) n.push(`${skipped.length} test${skipped.length === 1 ? '' : 's'} left out — no difficulty set.`);
+  if (rows.some(r => r.a.low)) n.push('Papers where you scored under the 90th percentile are counted as 89, so the true average could be slightly lower.');
+  n.push('Each mock is compared with past JEE Main shifts of the same difficulty, so a low score on a tough paper counts for more than the same score on an easy one. The percentiles are then averaged across all papers.');
+  host.innerHTML = wrap(head + table + `<div style="font-size:.6rem;color:var(--ex-muted);line-height:1.55;margin-top:.6rem">${n.join(' ')}</div>`);
 }
