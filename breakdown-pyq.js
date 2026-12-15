@@ -1,6 +1,6 @@
 /* ═══ JEE Main marks-vs-percentile tables, per shift, 2021–2026 — transcribed from the developer's verified sources (mathongo tables and coaching-class boards). ═══
    Marks out of 300 needed for each percentile. P = percentile ladder of that session; each shift = [date, shift (1 morning / 2 evening), marks aligned with P (null = not published)].
-   2024 April from a coaching video table (some cells read from a screenshot). 2026 April = coaching-institute estimates (Competishun), not NTA tables; its 95 / 95.5 rows were left out because they looked duplicated in the source. Source quirks: 13 Apr 2023 Shift 2 lists 99.3 below 99.2 (smoothed); 28 Jan 2026 Shift 2 partly hidden in the photo (only visible cells kept).
+   2024 April from a coaching video table (some cells read from a screenshot). 2026 April = coaching-institute tables read from two screenshots (2-8 Apr, 9 shifts), not NTA tables; 99.5 / 99.9 are extended by the pattern G; 8 Apr Shift 2 cells for 90 and 91 were hidden by a logo and left out. Source quirks: 13 Apr 2023 Shift 2 lists 99.3 below 99.2 (smoothed); 28 Jan 2026 Shift 2 partly hidden in the photo (only visible cells kept).
    G = pattern for extending a shift past its published top (marks = M99 + (M99−M97)·G[p]), learned from the 54 shifts that publish 99.1–99.9. */
 const BD_PYQ = {
  G: {"99.1":0.087,"99.2":0.188,"99.3":0.304,"99.4":0.423,"99.5":0.569,"99.6":0.744,"99.7":0.97,"99.8":1.243,"99.9":1.605},
@@ -152,15 +152,16 @@ const BD_PYQ = {
     ["24 Jan",2,[73,77,81,88,93,101,104,110,115,121,128,137,146,160]],
     ["28 Jan",1,[82,86,91,96,102,109,112,114,121,126,132,138,149,161]],
     ["28 Jan",2,[null,null,91,95,103,108,null,null,null,null,null,140,150,162]]]},
-  {y:2026,m:"Apr",P:[90,91,92,93,94,96,96.5,97,97.5,98,98.5,99,99.5,99.9],
+  {y:2026,m:"Apr",P:[90,91,92,93,94,95,95.5,96,96.5,97,97.5,98,98.5,99],
    sh:[
-    ["2 Apr",1,[95,99,104,110,117,128,132,137,143,151,161,175,200,233]],
-    ["2 Apr",2,[91,95,99,104,110,119,123,128,134,141,151,165,189,221]],
-    ["4 Apr",1,[98,103,108,114,121,130,135,140,146,153,164,175,199,230]],
-    ["4 Apr",2,[95,99,104,109,116,128,132,138,144,151,161,174,198,229]],
-    ["5 Apr",1,[103,108,114,121,128,138,143,149,156,165,175,190,218,252]],
-    ["5 Apr",2,[95,99,104,110,117,128,132,137,143,151,161,175,200,231]],
-    ["6 Apr",1,[80,83,87,91,97,113,118,123,129,136,146,160,184,218]],
-    ["6 Apr",2,[99,104,109,115,122,134,138,144,150,158,168,183,209,241]]]}
+    ["2 Apr",1,[104,108,113,116,124,131,135,139,144,149,155,161,171,181]],
+    ["2 Apr",2,[85,93,96,101,107,114,119,124,129,135,141,150,160,174]],
+    ["4 Apr",1,[109,114,119,125,131,137,140,145,149,153,159,165,174,184]],
+    ["4 Apr",2,[107,111,116,122,128,135,139,143,148,154,160,165,176,189]],
+    ["5 Apr",1,[102,107,113,119,126,134,137,143,147,154,162,170,180,194]],
+    ["5 Apr",2,[102,108,113,119,124,133,137,143,146,152,158,166,175,188]],
+    ["6 Apr",1,[86,91,98,103,109,116,120,124,129,136,141,150,159,173]],
+    ["6 Apr",2,[108,113,118,125,131,138,142,147,152,158,164,171,182,195]],
+    ["8 Apr",2,[null,null,99,103,109,116,119,124,127,133,138,145,154,165]]]}
  ]};
 
