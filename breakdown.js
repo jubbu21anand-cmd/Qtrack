@@ -79,7 +79,7 @@ function ingest(text) {
   const qs = direct ? direct.qs : (arr && arr.length >= 3 ? toQs(arr) : []);
   if (!qs.length) { S.err = 'Could not find question rows. Paste the first ~30 lines of the file to Claude so the reader can be adjusted.'; return render(); }
   const hit = direct ? [] : Object.keys(K).filter(k => pick(arr[0], K[k]) !== undefined);
-  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', fixTag: null, fixKey: null, savedId: null, savedUid: null, sample: false, err: '', tname: direct ? direct.name : '', info: direct ? direct.info : `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
+  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', fixTag: null, fixKey: null, savedId: null, savedUid: null, fixDirty: false, sample: false, err: '', tname: direct ? direct.name : '', info: direct ? direct.info : `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
   save(); render();
 }
 function makeSample() {
@@ -92,7 +92,7 @@ function makeSample() {
       S.tags[id] = s + '|' + c; S.topics[id] = BD_DB[s][c].split(';')[i % 3].trim();
     }
   });
-  Object.assign(S, { qs, savedId: null, keyMsg: '', sample: true, err: '', info: 'SAMPLE data — generated for preview, not a real paper.' }); save(); render();
+  Object.assign(S, { qs, savedId: null, fixDirty: false, keyMsg: '', sample: true, err: '', info: 'SAMPLE data — generated for preview, not a real paper.' }); save(); render();
 }
 
 /* ── analysis ── */
@@ -428,6 +428,15 @@ function prep() {
   POS = +Object.keys(cm).sort((a, b) => cm[b] - cm[a])[0] || 4;
   const ts = S.qs.filter(q => !isNaN(q.t)).map(q => q.t); TA = ts.length ? ts.reduce((a, b) => a + b) / ts.length : 60;
 }
+
+/* ── marks corrections (Question view): helpers ── */
+const fullOf = q => (q.mx == null || isNaN(q.mx)) ? POS : q.mx;
+function negMk(q) {   // marks a wrong answer costs for this kind of question
+  const cnt = ty => { const m = {}; S.qs.forEach(r => { if (r !== q && r.c === 'W' && r.mk < 0 && (!ty || r.ty === ty)) m[r.mk] = (m[r.mk] || 0) + 1; }); const k = Object.keys(m).sort((a, b) => m[b] - m[a])[0]; return k === undefined ? null : +k; };
+  const same = q.ty ? cnt(q.ty) : null; if (same != null) return same;
+  if (q.ty && !/^(mcq|msq|msm)$/.test(q.ty)) return 0;   // numerical questions: no negative marking
+  const all = cnt(null); return all != null ? all : -1;
+}
 function analysis() {
   prep(); const qs = S.qs, sub = agg(q => q.sub), chap = agg(q => S.tags[q.id]).sort((a, b) => b.lost - a.lost), T = agg(() => 'all')[0], tagged = qs.filter(q => S.tags[q.id]).length;
   const tile = (l, v, x) => `<div class="bd-tile"><div class="bd-tl">${l}</div><div class="bd-tv">${v}</div><div class="bd-ts">${x}</div></div>`;
@@ -514,7 +523,7 @@ function saveDraft() {
 }
 const $v = id => ($(id) || {}).value;
 /* compact copy of the paper, stored inside the Exam Analytics test so it can be re-opened later */
-function bdPack() { return { d: S.diff, p: S.pyq || null, q: S.qs.map(q => ({ a: q.ya === '' || q.ya == null ? null : q.ya, k: q.ca == null ? null : q.ca, y: q.ty || '', s: q.sub, c: q.c, m: q.mk, x: isNaN(q.mx) ? null : q.mx, t: isNaN(q.t) ? null : Math.round(q.t), g: S.tags[q.id] || '', o: S.topics[q.id] || '' })) }; }
+function bdPack() { return { d: S.diff, p: S.pyq || null, q: S.qs.map(q => ({ a: q.ya === '' || q.ya == null ? null : q.ya, k: q.ca == null ? null : q.ca, y: q.ty || '', s: q.sub, c: q.c, m: q.mk, x: isNaN(q.mx) ? null : q.mx, t: isNaN(q.t) ? null : Math.round(q.t), g: S.tags[q.id] || '', o: S.topics[q.id] || '', ...(q.og ? { e: { c: q.og.c, m: q.og.mk } } : {}) })) }; }
 function curPct() { if (SV.pyq) { const r = pyqInfo(SV.T.got, SV.T.max); return r.low ? null : Math.round(r.p * 100) / 100; } const p = pInfo(SV.T.got, SV.T.max, SV.diff).pre; return p.low ? null : Math.round(p.med * 10) / 10; }
 function updPct() { SV.cur = curPct(); if (!SV.edited) $('bdsPct').value = SV.cur == null ? '' : (SV.pyq ? SV.cur.toFixed(2) : SV.cur); const e = SV.pyq ? null : pInfo(SV.T.got, SV.T.max, SV.diff).pre;
   $('bdsHint').textContent = SV.cur == null ? 'Below 90 isn’t final — we leave the percentile blank. Enter your real percentile if you know it, or save without one.' : SV.pyq ? `PYQ estimate for ${pyqName(SV.pyq)}: ≈ ${SV.cur.toFixed(2)}. Edit it if you know your real percentile.` : `Estimated for a ${SV.diff} paper: ≈ ${f1(e.med)} (middle half ${f1(e.lo)} – ${f1(e.hi)}). Edit it if you know your real percentile.`; }
@@ -577,14 +586,41 @@ Object.assign(window, {
       analysis: auto ? d.an : (prev ? prev.analysis || {} : {}), subjectReviews: auto ? d.rv : (prev ? prev.subjectReviews || {} : {}),
       subjects: d.sub.map(a => ({ name: tName(a.k), score: a.got, max: a.max })) };
     closeModal('bdSaveModal');
-    doWrite(() => fbPut('/exams/tests/' + id, test)).then(ok => { if (ok) { S.savedId = id; S.savedUid = uid; save(); render(); showToast(prev ? 'Test updated' : 'Saved to Exam Analytics'); } });
+    doWrite(() => fbPut('/exams/tests/' + id, test)).then(ok => { if (ok) { S.savedId = id; S.savedUid = uid; S.fixDirty = false; save(); render(); showToast(prev ? 'Test updated' : 'Saved to Exam Analytics'); } });
   },
   bdLoadTest(id) {
     const t = ((typeof state !== 'undefined' && state.exams && state.exams.tests) || {})[id]; if (!t || !t.bdData) return;
     const b = t.bdData, qs = [], tags = {}, topics = {};
-    (b.q || []).forEach((r, i) => { const k = 'q' + (i + 1); qs.push({ id: k, n: i + 1, sub: r.s, c: r.c, mk: r.m || 0, mx: r.x == null ? NaN : r.x, t: r.t == null ? NaN : r.t, ya: r.a == null ? '' : r.a, ca: r.k == null ? null : r.k, ty: r.y || '' }); if (r.g) tags[k] = r.g; if (r.o) topics[k] = r.o; });
+    (b.q || []).forEach((r, i) => { const k = 'q' + (i + 1); qs.push({ id: k, n: i + 1, sub: r.s, c: r.c, mk: r.m || 0, mx: r.x == null ? NaN : r.x, t: r.t == null ? NaN : r.t, ya: r.a == null ? '' : r.a, ca: r.k == null ? null : r.k, ty: r.y || '', ...(r.e ? { og: { c: r.e.c, mk: r.e.m } } : {}) }); if (r.g) tags[k] = r.g; if (r.o) topics[k] = r.o; });
     S = Object.assign(blank(b.d || 'moderate'), { qs, tags, topics, pyq: b.p || null, savedId: id, savedUid: t.ownerUid, info: 'Opened from Exam Analytics: ' + t.name }); armed = false; save(); showPage('breakdownPage', 'breakdownNav'); },
   bdOpenExam() { if (!S.savedId || typeof showPage !== 'function') return; examUid = S.savedUid; examMode = 'jee'; examSelTestId = S.savedId; showPage('examPage', 'examNav'); },
+  bdQInfo(i) { prep(); const q = S.qs[i]; return q ? { full: fullOf(q), neg: negMk(q) } : null; },
+  bdQSet(i, kind, val) {   // R right · W wrong · U skipped · B bonus · anything else = typed marks
+    const q = S.qs[i]; if (!q) return false; prep();
+    const full = fullOf(q), att = 'CWP'.includes(q.og ? q.og.c : q.c); let c, mk;
+    if (kind === 'R') { c = 'C'; mk = full; } else if (kind === 'W') { c = 'W'; mk = negMk(q); } else if (kind === 'U') { c = 'U'; mk = 0; } else if (kind === 'B') { c = 'D'; mk = full; }
+    else { mk = parseFloat(val); if (isNaN(mk)) return false; c = mk >= full ? 'C' : mk > 0 ? 'P' : mk < 0 ? 'W' : att ? 'W' : 'U'; }
+    if (!q.og) q.og = { c: q.c, mk: q.mk };
+    q.c = c; q.mk = mk; if (q.og.c === q.c && q.og.mk === q.mk) delete q.og;
+    S.fixDirty = true; save(); return true;
+  },
+  bdQReset(i) { const q = S.qs[i]; if (q && q.og) { q.c = q.og.c; q.mk = q.og.mk; delete q.og; S.fixDirty = true; save(); } },
+  bdQResetAll() { S.qs.forEach(q => { if (q.og) { q.c = q.og.c; q.mk = q.og.mk; delete q.og; } }); S.fixDirty = true; save(); },
+  bdFixInfo() { prep(); const T = agg(() => 'all')[0], ed = S.qs.filter(q => q.og); return { n: ed.length, now: T.got, max: T.max, was: T.got + ed.reduce((a, q) => a + q.og.mk - q.mk, 0), dirty: !!S.fixDirty, saved: !!exTest() }; },
+  bdFixSave() {   // writes the corrected marks into the saved Exam Analytics test (locked or not-yet-saved papers go through the normal Save pop-up)
+    const ex = exTest(); if (!ex) return window.bdOpenSave();
+    const lk = state.exams.locks && state.exams.locks[ex.ownerUid]; if (lk && examAuthedUid !== ex.ownerUid) return window.bdOpenSave();
+    const d = saveDraft(), py = pyqInfo(d.T.got, d.T.max); let pct = ex.overallPercentile, est = !!ex.pctEstimated;
+    if (est || (pct == null && ex.overallRank == null)) {   // an estimated percentile is re-estimated from the new marks; a real one is left alone
+      const dm = { easy: 'easy', mod: 'moderate', moderate: 'moderate', tough: 'tough' };
+      const r = py ? { low: py.low, v: Math.round(py.p * 100) / 100 } : (p => ({ low: p.low, v: Math.round(p.med * 10) / 10 }))(pInfo(d.T.got, d.T.max, dm[ex.difficulty] || S.diff).pre);
+      pct = r.low ? null : r.v; est = pct != null;
+    }
+    const rv = Object.assign({}, ex.subjectReviews || {}); Object.keys(d.rv).forEach(k => { if (!rv[k] || /^Auto-summary \(Paper Breakdown\)/.test(rv[k])) rv[k] = d.rv[k]; });   // your own written reviews are kept
+    const an = JSON.parse(JSON.stringify(ex.analysis || {})); Object.keys(d.an).forEach(k => { an[k] = Object.assign(an[k] || {}, d.an[k]); });
+    const test = Object.assign({}, ex, { totalMarks: d.T.max, obtainedMarks: d.T.got, overallPercentile: pct, pctEstimated: est, subjects: d.sub.map(a => ({ name: tName(a.k), score: a.got, max: a.max })), analysis: an, subjectReviews: rv, bdData: bdPack() });
+    doWrite(() => fbPut('/exams/tests/' + ex.id, test)).then(ok => { if (ok) { S.fixDirty = false; save(); render(); showToast('Corrections saved to Exam Analytics'); } });
+  },
   __bd: { ingest, agg, toQs, find, csv, applyTags, applyKey, buildPrompt, buildKeyPrompt, matchCh, pInfo, judge, saveDraft, UNIT, SH, shiftPct, marksAt, ladder, pyqInfo, pctOf, summary, S: () => S, SAVED: () => SAVED }
 });
 function cp(ta, btn, label) { const t = $(ta), done = () => { const b = $(btn); if (b) { const l = b.querySelector('.bd-cl'); l.textContent = 'Copied ✓'; b.classList.add('done'); setTimeout(() => { l.textContent = label; b.classList.remove('done'); }, 2000); } };
