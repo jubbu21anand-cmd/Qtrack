@@ -65,3 +65,47 @@ const mark=id=>document.querySelectorAll('#topNav [data-p]').forEach(b=>b.classL
 const show=showPage; showPage=(p,n)=>{show(p,n);mark(p);if(p==='plannerPage')render()}; mark('homePage');
 const apply=applyRemote; applyRemote=r=>{if(!r){state.planner={};return}apply(r);state.planner=r.planner||{};saveLocal();render()};
 })();
+
+/* Light mode home */
+(() => {
+const $=id=>document.getElementById(id), iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()), back=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return iso(x)};
+const goal=()=>+localStorage.getItem('qt_goal')||50;
+$('homePage').insertAdjacentHTML('afterbegin',`<section class="lx lx-hero"><div><p id="lxHi"></p><h1 id="lxDay"></h1><p id="lxDate"></p><div class="lx-clock" id="lxClock"></div><button id="lxDl" onclick="openDeadlineModal()"></button><blockquote id="lxQ"></blockquote></div><div class="lx-ring" id="lxRing"></div><div><h3>Solved today</h3><div id="lxBars"></div><button id="lxGoal"></button></div></section><div class="lx lx-week" id="lxWeek"></div><button class="lx lx-next" id="lxNext" onclick="showPage('plannerPage','plannerNav')"></button>`);
+document.body.insertAdjacentHTML('beforeend','<div class="lx lx-focus"><button id="lxFocus">Focus 25:00</button><button id="lxStop" aria-label="Reset timer">↺</button></div>');
+
+function tick(){
+ const d=state.deadline, ok=d&&d.ts, now=Date.now(), l=ok?Math.max(0,d.ts-now):0, p=ok?Math.min(100,l/Math.max(1,d.ts-(d.start||now))*100):0;
+ $('lxClock').innerHTML=ok?[[l/864e5,'days'],[l/36e5%24,'hours'],[l/6e4%60,'min'],[l/1e3%60,'sec']].map(([v,n])=>`<span><b>${pad(Math.floor(v))}</b>${n}</span>`).join(''):'';
+ $('lxRing').style.setProperty('--p',p);
+ $('lxRing').innerHTML=`<div><b>${ok?p.toFixed(1)+'%':'–'}</b>${ok?'time left to '+escHtml(d.name||'exam'):'Set a deadline to start'}</div>`;
+ $('lxDl').textContent=ok?'Edit deadline':'Set deadline';
+}
+function draw(){
+ const us=visibleUserList(), g=goal(), t=todayStr(), dt=new Date(t+'T12:00'), h=new Date().getHours(), q=DAILY_QUOTES[dayOfYear(logicalNow())%DAILY_QUOTES.length];
+ $('lxHi').textContent='Good '+(h<12?'morning':h<17?'afternoon':'evening');
+ $('lxDay').textContent=dt.toLocaleDateString('en-IN',{weekday:'long'});
+ $('lxDate').textContent=dt.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+ $('lxQ').innerHTML=escHtml(q.en)+'<br>'+escHtml(q.hi);
+ $('lxBars').innerHTML=us.map(u=>{const n=dayTotal(u.id,t);let s=0,d=n?t:back(t);while(dayTotal(u.id,d)){s++;d=back(d)}
+  return `<div class="lx-bar"><span>${escHtml(u.name)}${s?` <small>${s} day streak</small>`:''}</span><b>${n} / ${g}</b><i><u style="width:${Math.min(100,n/g*100)}%"></u></i></div>`}).join('')||'<p>Tap + Person to start.</p>';
+ $('lxGoal').textContent='Change daily goal';
+ const m=getMondayOfWeek();
+ $('lxWeek').innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=new Date(m);x.setDate(x.getDate()+i);const k=iso(x);
+  return `<button data-d="${k}" class="${k===t?'on':''}">${x.toLocaleDateString('en-IN',{weekday:'short'})}<b>${x.getDate()}</b><small>${us.reduce((a,u)=>a+dayTotal(u.id,k),0)} Qs</small></button>`}).join('');
+ const nx=us.flatMap(u=>Object.values((state.planner||{})[u.id]||{}).filter(p=>p.date===t&&!p.done).map(p=>escHtml(u.name+': '+p.title)));
+ $('lxNext').innerHTML=nx.length?`<b>Up next</b> ${nx.slice(0,3).join(', ')}${nx.length>3?` and ${nx.length-3} more`:''}`:'<b>No plans left today.</b> Open the planner';
+ tick();
+}
+$('lxWeek').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const [y,mo]=b.dataset.d.split('-');selCalDate=b.dataset.d;calYear=+y;calMonth=mo-1;renderCalendar();$('calDetail').scrollIntoView({behavior:'smooth',block:'center'})};
+$('lxGoal').onclick=()=>{const n=parseInt(prompt('Daily question goal for each person',goal()),10);if(n>0){localStorage.setItem('qt_goal',n);draw()}};
+
+let left=1500,end=0,run=null;
+const show=()=>$('lxFocus').textContent=(run?'Pause ':'Focus ')+pad(left/60|0)+':'+pad(left%60);
+const stop=()=>{clearInterval(run);run=null};
+$('lxFocus').onclick=()=>{if(run)stop();else{end=Date.now()+left*1000;run=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){stop();left=1500;showToast('Focus done. Take a 5 minute break.')}show()},500)}show()};
+$('lxStop').onclick=()=>{stop();left=1500;show()};
+
+const ra=renderAll; renderAll=()=>{ra();draw()};
+const ap=applyRemote; applyRemote=r=>{ap(r);draw()};
+setInterval(tick,1000);
+})();
