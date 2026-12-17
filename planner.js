@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id), add=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
 const fmt=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en-IN',o);
 let uid=null, day=todayStr(), week=false, prio='Medium';
+const types=new Set(['Theory']);
 const opt=a=>a.map(v=>`<option>${v}</option>`).join('');
 
 $('homeNav').insertAdjacentHTML('afterend','<button class="nav-item" id="plannerNav" onclick="showPage(\'plannerPage\',\'plannerNav\')">Planner</button>');
@@ -14,10 +15,10 @@ document.querySelector('.page-wrap').insertAdjacentHTML('beforeend',`<div class=
 <div class="pl-row"><button data-a="prev" aria-label="Previous">‹</button><input type="date" id="plDate"><button data-a="next" aria-label="Next">›</button><button data-a="today">Today</button><button data-a="view" id="plView"></button></div>
 <div class="pl-strip" id="plStrip"></div>
 <div class="pl-grid"><section class="pl-card"><h2>Agenda</h2>
-<input id="plTitle" list="plCh" placeholder="Chapter or task"><datalist id="plCh">${chapters.map(c=>`<option value="${escHtml(c)}">`).join('')}</datalist>
-<div class="pl-row"><select id="plSubj">${opt(['Physics','Chemistry','Maths','Biology','Other'])}</select><select id="plType">${opt(['Theory','PYQs','Practice','Revision','Mock test','Backlog'])}</select><input type="time" id="plTime" aria-label="Time"><input type="number" id="plQs" min="0" placeholder="Questions"></div>
-<div class="pl-row" id="plPrio"></div>
-<label class="pl-chk"><input type="checkbox" id="plSpaced"> Also revise after 1, 7 and 30 days</label>
+<div class="pl-pick"><input id="plTitle" autocomplete="off" placeholder="Search a chapter or type a task"><div id="plDrop" hidden></div></div>
+<div class="pl-row"><select id="plSubj">${opt(['Physics','Chemistry','Maths','Biology','Other'])}</select><input type="time" id="plTime" aria-label="Time"><input type="number" id="plQs" min="0" placeholder="Questions"></div>
+<small>What to do (pick one or more)</small><div class="pl-row" id="plTypes"></div><small>Priority <b class="pl-q" tabindex="0" data-tip="High: exam critical, do first. Medium: do today. Low: if time allows. None: no rank.">?</b></small><div class="pl-row" id="plPrio"></div>
+
 <button class="pl-add" data-a="add">Add plan</button><div id="plList"></div></section>
 <aside><section class="pl-card"><h2>Carried over</h2><div id="plOld"></div></section><section class="pl-card"><h2>Next 7 days</h2><div id="plNext"></div></section></aside></div></div></div>`);
 
@@ -35,17 +36,18 @@ function render(){
  $('plPeople').innerHTML=us.map(u=>`<button data-a="user" data-id="${u.id}" class="${u.id===uid?'on':''}">${escHtml(u.name)}</button>`).join('')||'<p class="pl-empty">Add a person on the Tracker page first.</p>';
  $('plDate').value=day; $('plView').textContent=week?'Show day':'Show week';
  $('plStrip').innerHTML=days.map(x=>`<button data-a="pick" data-id="${x}" class="${x===day?'on':''}">${fmt(x,{weekday:'short'})}<b>${+x.slice(8)}</b></button>`).join('');
+ $('plTypes').innerHTML=['Theory','PYQs','Practice','Revision','Mock test','Backlog'].map(v=>`<button data-a="type" data-id="${v}" class="${types.has(v)?'on':''}">${v}</button>`).join('');
  $('plPrio').innerHTML=['High','Medium','Low','None'].map(v=>`<button data-a="prio" data-id="${v}" class="${v===prio?'on':''}">${v}</button>`).join('');
  $('plList').innerHTML=list(shown,'Nothing planned. Add your first plan above.');
  $('plOld').innerHTML=list(all.filter(p=>!p.done&&p.date<todayStr()),'Nothing left behind.',true);
- $('plNext').innerHTML=list(all.filter(p=>p.date>todayStr()&&p.date<=add(todayStr(),7)),'Nothing planned yet.');
+ $('plNext').innerHTML=list(all.filter(p=>p.date>todayStr()&&p.date<=add(todayStr(),7)).sort((a,b)=>'HMLN'.indexOf(a.prio[0])-'HMLN'.indexOf(b.prio[0])),'Nothing planned yet.');
 }
 const put=p=>fbPut(`/planner/${uid}/${p.id}`,p);
 async function addPlan(){
  const title=$('plTitle').value.trim(); if(!uid) return showToast('Add a person first'); if(!title) return showToast('Type a task first');
- const base={title,subj:$('plSubj').value,type:$('plType').value,time:$('plTime').value,qs:Math.max(0,+$('plQs').value||0),prio,done:false}, id='p'+Date.now();
- const gaps=$('plSpaced').checked?[0,1,7,30]:[0];
- if(await doWrite(async()=>{for(const g of gaps) await put({...base,id:id+'_'+g,date:add(day,g),type:g?'Revision':base.type})})){$('plTitle').value='';$('plQs').value=''}
+ const base={title,subj:$('plSubj').value,type:[...types].join(', '),time:$('plTime').value,qs:Math.max(0,+$('plQs').value||0),prio,done:false}, id='p'+Date.now();
+ if(!types.size) return showToast('Pick what to do');
+ if(await doWrite(()=>put({...base,id,date:day}))){$('plTitle').value='';$('plQs').value=''}
 }
 $('plannerPage').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]'); if(!b) return; const {a,id}=b.dataset, p=((state.planner||{})[uid]||{})[id];
@@ -53,7 +55,7 @@ $('plannerPage').addEventListener('click',e=>{
  if(a==='done') return doWrite(()=>put({...p,done:!p.done})).then(render);
  if(a==='move') return doWrite(()=>put({...p,date:todayStr()}));
  if(a==='del') return confirm('Delete this plan?')&&doWrite(()=>fbDelete(`/planner/${uid}/${id}`));
- if(a==='user') uid=id; if(a==='pick') day=id; if(a==='prio') prio=id; if(a==='view') week=!week; if(a==='today') day=todayStr();
+ if(a==='type') types.has(id)?types.delete(id):types.add(id); if(a==='user') uid=id; if(a==='pick') day=id; if(a==='prio') prio=id; if(a==='view') week=!week; if(a==='today') day=todayStr();
  if(a==='prev') day=add(day,week?-7:-1); if(a==='next') day=add(day,week?7:1);
  render();
 });
@@ -70,9 +72,8 @@ const apply=applyRemote; applyRemote=r=>{if(!r){state.planner={};return}apply(r)
 (() => {
 const $=id=>document.getElementById(id), iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()), back=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return iso(x)};
 const goal=()=>+localStorage.getItem('qt_goal')||50;
-let sel=null;
+let sel=null,who=null;
 $('homePage').insertAdjacentHTML('afterbegin',`<section class="lx lx-hero"><div><p id="lxHi"></p><h1 id="lxDay"></h1><p id="lxDate"></p><div class="lx-clock" id="lxClock"></div><button id="lxDl" onclick="openDeadlineModal()"></button><blockquote id="lxQ"></blockquote></div><div class="lx-ring" id="lxRing"></div><div><h3 id="lxTitle">Solved today</h3><div id="lxBars"></div><button id="lxGoal"></button></div></section><div class="lx lx-week" id="lxWeek"></div><section class="lx lx-next" id="lxNext"></section>`);
-document.body.insertAdjacentHTML('beforeend','<div class="lx lx-focus"><button id="lxFocus">⏱ Study timer 25:00</button><button id="lxStop" aria-label="Reset timer">↺</button></div>');
 
 function tick(){
  const d=state.deadline, ok=d&&d.ts, now=Date.now(), l=ok?Math.max(0,d.ts-now):0, p=ok?Math.min(100,l/Math.max(1,d.ts-(d.start||now))*100):0;
@@ -89,51 +90,95 @@ function draw(){
  $('lxDay').textContent=dt.toLocaleDateString('en-IN',{weekday:'long'});
  $('lxDate').textContent=dt.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
  $('lxQ').innerHTML=escHtml(q.en)+'<br>'+escHtml(q.hi);
- $('lxBars').innerHTML=us.map(u=>{const n=dayTotal(u.id,t);let s=0,d=n?t:back(t);while(dayTotal(u.id,d)){s++;d=back(d)}
-  return `<div class="lx-bar"><span>${escHtml(u.name)}${s?` <small>${s} day streak</small>`:''}</span><b>${n} / ${g}</b><i><u style="width:${Math.min(100,n/g*100)}%"></u></i></div>`}).join('')||'<p>Tap + Person to start.</p>';
+ $('lxBars').innerHTML=us.map(u=>{const n=dayTotal(u.id,t);let s=0,d=n>=g?t:back(t);while(dayTotal(u.id,d)>=g){s++;d=back(d)}
+  return `<div class="lx-bar"><span>${escHtml(u.name)}${s?` <small><svg class="fire" viewBox="0 0 24 24"><path d="M12 2c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 1-3-1-6 2-10z"/></svg>${s} day streak</small>`:''}</span><b>${n} / ${g}</b><i><u style="width:${Math.min(100,n/g*100)}%"></u></i></div>`}).join('')||'<p>Tap + Person to start.</p>';
  $('lxGoal').textContent='Change daily goal';
  const m=getMondayOfWeek();
  $('lxWeek').innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=new Date(m);x.setDate(x.getDate()+i);const k=iso(x);
   return `<button data-d="${k}" class="${k===t?'on':''}${k===now?' now':''}">${x.toLocaleDateString('en-IN',{weekday:'short'})}<b>${x.getDate()}</b><small>${us.reduce((a,u)=>a+dayTotal(u.id,k),0)} Qs</small></button>`}).join('');
- const day=us.flatMap(u=>Object.values((state.planner||{})[u.id]||{}).filter(p=>p.date===now).map(p=>({...p,u}))).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')), open=day.filter(p=>!p.done);
- $('lxNext').innerHTML=`<header><h2>Up next</h2><span>${day.length-open.length} of ${day.length} done today</span><button data-open>Open planner</button></header><div>${open.slice(0,6).map(p=>`<article class="p-${p.prio}"><button data-done="${p.u.id}|${p.id}" aria-label="Mark done">✓</button><p><b>${escHtml(p.title)}</b><small>${escHtml([p.u.name,p.subj,p.type,p.time,p.qs?p.qs+' Qs':''].filter(Boolean).join(', '))}</small></p></article>`).join('')||'<p>Nothing pending today. Add a task in the planner.</p>'}</div>`;
+ if(!us.some(u=>u.id===who))who=null;
+ const of=id=>Object.values((state.planner||{})[id]||{}).filter(p=>p.date===now);
+ $('lxNext').innerHTML=`<header><h2>Today's plan</h2><button data-open>Open planner</button></header><nav>${us.map(u=>`<button data-u="${u.id}" class="${who===u.id?'on':''}">${escHtml(u.name)}<b>${of(u.id).length}</b></button>`).join('')}</nav>${who?`<div>${of(who).map(p=>`<article class="p-${p.prio}"><input type="checkbox" data-done="${p.id}" ${p.done?'checked':''}><p><b>${escHtml(p.title)}</b><small>${escHtml([p.subj,p.type,p.time].filter(Boolean).join(', '))}</small></p></article>`).join('')||'<p>No tasks set today.</p>'}</div>`:''}`;
  tick();
 }
 $('lxWeek').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d===todayStr()?null:b.dataset.d;draw()};
-$('lxNext').onclick=e=>{if(e.target.closest('[data-open]'))return showPage('plannerPage','plannerNav');const b=e.target.closest('[data-done]');if(!b)return;const [u,id]=b.dataset.done.split('|');doWrite(()=>fbPut(`/planner/${u}/${id}`,{...state.planner[u][id],done:true}))};
+$('lxNext').onclick=e=>{const t=e.target;if(t.closest('[data-open]'))return showPage('plannerPage','plannerNav');const u=t.closest('[data-u]');if(u){who=who===u.dataset.u?null:u.dataset.u;return draw()}const id=t.dataset.done;if(id){const p=state.planner[who][id];doWrite(()=>fbPut(`/planner/${who}/${id}`,{...p,done:!p.done}))}};
 $('lxGoal').onclick=()=>{const n=parseInt(prompt('Daily question goal for each person',goal()),10);if(n>0){localStorage.setItem('qt_goal',n);draw()}};
 
-let left=1500,end=0,run=null;
-const show=()=>$('lxFocus').textContent=(run?'⏸ Pause ':'⏱ Study timer ')+pad(left/60|0)+':'+pad(left%60);
-const stop=()=>{clearInterval(run);run=null};
-$('lxFocus').onclick=()=>{if(run)stop();else{end=Date.now()+left*1000;run=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){stop();left=1500;showToast('Focus done. Take a 5 minute break.')}show()},500)}show()};
-$('lxStop').onclick=()=>{stop();left=1500;show()};
 
 const ra=renderAll; renderAll=()=>{ra();draw()};
 const ap=applyRemote; applyRemote=r=>{ap(r);draw()};
 setInterval(tick,1000);
 })();
 
-/* Light mode About */
+
+/* 1.3.1 */
 (() => {
-const S=[
-['Question Tracker','home','Count every question you solve.','Your daily home. Log solved questions by subject for yourself and friends, and see the effort build up in charts and a calendar.','Add a person with + Person|Tap Subjects and create your subjects|Enter counts, press Add, then Log done to lock the day','Daily goals, streaks and an honest record. A new day starts at 5 AM, so late nights count.'],
-['Planner','planner','Decide today before it starts.','Turn a chapter into a task with subject, type, priority, time and question target. Unfinished work is carried over so it is not forgotten.','Type a chapter or task|Choose subject, type and priority|Tick revise after 1, 7 and 30 days for spaced revision','Day and week views, a next 7 days list and your exam countdown.'],
-['Syllabus Tracker','syllabus','Know how ready you really are.','Chapter progress for JEE, NEET or your own subjects, weighted by importance: A counts 3×, B 2×, C 1.5× and D 1×.','Pick a mode and a person|Open a chapter and set Theory, PYQs or Mastered|Flag backlog and add practice counts','A score that rewards important chapters. Theory earns half; PYQs or Mastered earn full.'],
-['Revision Planner','revision','Revise in rounds, not in panic.','JEE chapters and topics with boxes for three revisions, PYQs and weak areas. A flame marks topics often asked in JEE Main.','Choose a person|Open a chapter and tick topics|Sort by yield and effort','You see what to revise first when time is short.'],
-['Exam Analytics','exam','Turn test scores into direction.','Store mocks and exams, get percentile from rank, and follow trends by subject and chapter.','Tap + Add Test|Enter marks, rank and subject scores|Compare tests, or lock your data with a password','Strengths, weak spots and percentile estimates. The lock is casual privacy, not strong security.'],
-['Paper Breakdown','breakdown','Find where the marks went.','Upload a pdf2cbt result and study accuracy, time, negative marks and potential score, including previous year JEE Main shifts.','Upload the export file|Copy the prompt into ChatGPT to tag chapters|Paste the reply and save the test','A clear list of what to fix before the next paper.'],
-['Study Tracker','study','Time your deep work.','Stopwatch, timer and Pomodoro for focus sessions. This section is paused while bugs are fixed.','Meanwhile, use the study timer on the Tracker page','The quick timer does not save your minutes.'],
-['Leaderboard','leaderboard','Friendly pressure works.','Rank people in your session by today, week, month or all time, and by subject.','Open the board|Choose a period and subject|Switch to Global only if you want to share','Motivation from friends. Global sharing is off until you turn it on.'],
-['Sessions and privacy','home','Study together, live.','One Session ID links your devices and friends to the same board.','Tap ⚡ in the header|Share your ID or invite link|Use 🕶 on your card to hide your numbers from others','Anyone with your Session ID can view and edit shared data, so share it with care.'],
-['Update Log','changelog','See how QTrack grows.','Every version and what changed in it.','Open it after an update to see what is new','You never miss a new feature.']];
+const $=id=>document.getElementById(id), light=()=>document.documentElement.dataset.theme==='light';
+if(!localStorage.getItem('qttrack_theme'))document.documentElement.dataset.theme='light';
+const toAbout=()=>{if(!pathSlug()){routing=true;showPage('aboutPage','aboutNav');routing=false}};
+document.addEventListener('DOMContentLoaded',toAbout); addEventListener('popstate',toAbout);
+document.querySelector('.logo sub').textContent=$('sidebarVersionTag').textContent='1.3.1';
+document.querySelector('.changelog-wrap').insertAdjacentHTML('afterbegin','<div class="cl-version"><span class="cl-ver-num">1.3.1</span><ul class="cl-items"><li>New About page, zoomable graphs and calendar, personal insights, goal streaks and a better planner</li></ul></div>');
+
+/* chapter picker */
+const ch=Object.values(SYLLABUS_DATA).flatMap(e=>Object.values(e).flatMap(s=>s.chapters.map(c=>[c.name,s.name==='Mathematics'?'Maths':s.name]))).filter((c,i,a)=>a.findIndex(x=>x[0]===c[0])===i);
+const inp=$('plTitle'), drop=$('plDrop');
+const find=()=>{const q=inp.value.toLowerCase();drop.innerHTML=ch.filter(c=>c[0].toLowerCase().includes(q)).map(c=>`<div data-s="${c[1]}"><span>${escHtml(c[0])}</span><small>${c[1]}</small></div>`).join('');drop.hidden=!drop.innerHTML};
+inp.onfocus=inp.oninput=find; inp.onblur=()=>setTimeout(()=>drop.hidden=true,200);
+drop.onclick=e=>{const d=e.target.closest('[data-s]');if(d){inp.value=d.firstChild.textContent;$('plSubj').value=d.dataset.s;drop.hidden=true}};
+
+/* zoom popup */
+document.body.insertAdjacentHTML('beforeend','<div id="zm" hidden><div id="zmBox"><button id="zmX" aria-label="Close">✕</button><div id="zmBody"></div></div></div>');
+let chart=null;
+const close=()=>{$('zm').hidden=true;chart&&chart.destroy();chart=null};
+$('zm').onclick=e=>{if(e.target.id==='zm'||e.target.id==='zmX')close()}; addEventListener('keydown',e=>e.key==='Escape'&&close());
+function open(el,html){$('zmBody').innerHTML=html;$('zm').hidden=false;const r=el.getBoundingClientRect();$('zmBox').animate([{transform:`translate(${r.x+r.width/2-innerWidth/2}px,${r.y+r.height/2-innerHeight/2}px) scale(.4)`,opacity:0},{transform:'none',opacity:1}],{duration:400,easing:'cubic-bezier(.2,.8,.2,1)'})}
+const goal=()=>+localStorage.getItem('qt_goal')||50;
+const tiles=a=>`<div class="zm-t">${a.map(([v,l])=>`<p><b>${v}</b>${l}</p>`).join('')}</div>`;
+function person(el,id){const u=state.users[id], days=Object.keys(state.history).filter(d=>dayTotal(id,d)>0), tot=days.reduce((a,d)=>a+dayTotal(id,d),0), n=days.length||1;
+ const sub=state.subjects.map(s=>[s,days.reduce((a,d)=>a+((state.history[d][id]||{})[s.id]||0),0)]);
+ open(el,`<h2>${escHtml(u.name)}</h2>${tiles([[tot,'total questions'],[(tot/n).toFixed(1),'average per active day'],[days.length,'active days'],[Math.max(0,...days.map(d=>dayTotal(id,d))),'best day'],[days.filter(d=>dayTotal(id,d)>=goal()).length,'goal days'],[dayTotal(id,todayStr()),'today']])}<h3>By subject</h3>${sub.map(([s,v])=>`<div class="lx-bar"><span>${escHtml(s.name)}</span><b>${v} total, ${(v/n).toFixed(1)} a day</b><i><u style="width:${tot?v/tot*100:0}%"></u></i></div>`).join('')}`)}
+function graph(el){const us=visibleUserList(), o=(v,t)=>`<option value="${v}">${escHtml(String(t))}</option>`;
+ open(el,`<h2>Question explorer</h2><div class="zm-f"><select id="zu">${o('','Everyone')+us.map(u=>o(u.id,u.name)).join('')}</select><select id="zs">${o('','All subjects')+state.subjects.map(s=>o(s.id,s.name)).join('')}</select><select id="zr">${o(7,'Last 7 days')+o(30,'Last 30 days')+o(90,'Last 90 days')+o(0,'All time')}</select><select id="zo">${o('','By date')+o(1,'Highest first')}</select></div><p id="zsum"></p><div class="zm-c"><canvas id="zc"></canvas></div>`);
+ const run=()=>{const who=us.filter(u=>!$('zu').value||u.id===$('zu').value), sb=$('zs').value, r=+$('zr').value;
+  let keys=r?[...Array(r)].map((_,i)=>{const x=logicalNow();x.setDate(x.getDate()-r+1+i);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}):Object.keys(state.history).sort();
+  const val=(u,d)=>sb?((state.history[d]||{})[u.id]||{})[sb]||0:dayTotal(u.id,d), sum=d=>who.reduce((a,u)=>a+val(u,d),0);
+  if($('zo').value)keys.sort((a,b)=>sum(b)-sum(a));
+  const t=keys.reduce((a,d)=>a+sum(d),0);$('zsum').textContent=`${t} questions, ${(t/(keys.length||1)).toFixed(1)} a day on average`;
+  chart&&chart.destroy();chart=buildChart('zc',keys.map(d=>d.slice(8)+'/'+d.slice(5,7)),who.map(u=>({label:u.name,data:keys.map(d=>val(u,d)),backgroundColor:userColor(us.indexOf(u))})))};
+ $('zmBody').onchange=run;run()}
+let cm;
+const dl=()=>{if(!state.deadline?.ts)return'';const x=new Date(state.deadline.ts);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+function month(pick){const y=cm.getFullYear(),m=cm.getMonth(),us=visibleUserList();
+ let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(cm.getDay());
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=y+'-'+pad(m+1)+'-'+pad(d),t=us.reduce((a,u)=>a+dayTotal(u.id,k),0);h+=`<button data-k="${k}" class="${k===dl()?'dl':''}${k===pick?' on':''}">${d}<small>${k===dl()?escHtml(state.deadline.name):t||''}</small>${us.some(u=>dayTotal(u.id,k)>=goal())?'<i class="ok"></i>':''}</button>`}
+ $('zmBody').innerHTML=`<div class="zm-f"><button data-m="-1">‹</button><h2>${cm.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button data-m="1">›</button></div><div class="zm-cal">${h}</div><h3>${dateLabel(pick)}</h3>${us.map(u=>`<p>${dayTotal(u.id,pick)>=goal()?'<i class="ok"></i>':''}<b>${escHtml(u.name)}</b> ${dayTotal(u.id,pick)} / ${goal()} questions</p>`).join('')}`;
+ $('zmBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){cm.setMonth(cm.getMonth()+ +b.dataset.m);month(pick)}else month(b.dataset.k)}}
+$('homePage').addEventListener('click',e=>{if(!light()||e.target.closest('button,input,select,label,a'))return;const c=e.target.closest('.user-card:not(.anon-locked-card)'),g=e.target.closest('.chart-section');if(!c&&!g)return;e.stopPropagation();$('zmBody').onclick=$('zmBody').onchange=null;
+ if(c)return person(c,c.dataset.uid);
+ if(g.querySelector('#calGrid')){cm=new Date(calYear,calMonth,1);open(g,'');return month(todayStr())}graph(g)},true);
+const rc=renderCalendar; renderCalendar=()=>{rc();const k=dl();k&&document.querySelector(`#calGrid [onclick*="${k}"]`)?.classList.add('dl')};
+
+/* About */
 const W=t=>t.split(' ').map((w,i)=>`<span class="w" style="--i:${i}">${w}</span>`).join(' ');
-const words='<span>Log</span><span>Plan</span><span>Revise</span><span>Test</span><span>Analyse</span><span>Improve</span>';
-document.getElementById('aboutPage').insertAdjacentHTML('beforeend',`<div class="lx lx-about"><section class="ab-hero"><small>FOR JEE AND NEET ASPIRANTS</small><h1>${W('Study with proof, not guesswork.')}</h1><p>QTrack brings your practice, plans, syllabus and test results into one calm place, so you always know what you did and what to do next.</p><button onclick="showPage('homePage','homeNav')">Start tracking</button></section><div class="ab-run"><div>${words.repeat(4)}</div></div><h2>Every section, explained.</h2><div class="ab-tour"><nav>${S.map((s,i)=>`<button data-i="${i}"><i>${pad(i+1)}</i>${s[0]}</button>`).join('')}</nav><article id="abPanel"></article></div></div>`);
-const nav=document.querySelector('.ab-tour nav'), panel=document.getElementById('abPanel');
-function pick(i){const [name,pg,head,text,how,gain]=S[i];
- panel.innerHTML=`<small>${pad(i+1)} / ${name.toUpperCase()}</small><h3>${W(head)}</h3><p>${text}</p><h4>How to use it</h4><ol>${how.split('|').map((x,j)=>`<li style="--i:${j}">${x}</li>`).join('')}</ol><blockquote><b>What you gain.</b> ${gain}</blockquote><button onclick="showPage('${pg}Page','${pg}Nav')">Open ${i===8?'Tracker':name}</button>`;
- nav.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j));}
-nav.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;pick(+b.dataset.i);if(innerWidth<800)panel.scrollIntoView({behavior:'smooth'})};
-pick(0);
+const run=a=>`<div class="ab-run"><div>${a.split(' ').map(x=>`<span>${x}</span>`).join('').repeat(6)}</div></div>`;
+const bars=a=>a.split(',').map((x,i)=>{const [l,v]=x.split(':');return `<div class="gl" style="--v:${v}%;--i:${i}"><span>${l}</span><i></i><b>${v}%</b></div>`}).join('');
+const S=[
+['Question Tracker','Every solved question counts.','Log questions subject by subject and watch effort become a visible record. Set a daily goal, keep streaks, open any graph to filter it, and tap your card for a personal report.','Daily goal and streaks|Zoomable graphs and calendar|Personal insight card','Physics:72,Chemistry:56,Maths:84'],
+['Planner','Know your next move.','Pick a chapter, choose everything you will do with it, such as theory and PYQs, set a priority and go. Unfinished work follows you, so nothing quietly disappears.','Several task types in one entry|High priority shown first|Carried-over tasks','Theory done:100,PYQs done:60,Mock review:20'],
+['Syllabus Tracker','See real readiness.','Chapters are weighted by how much they matter. Finishing an important chapter moves your score more than ticking several small ones, and backlog stays in sight.','JEE, NEET or custom|Weighted progress|Backlog and practice counts','Physics:64,Chemistry:48,Maths:39'],
+['Revision Planner','Revise in rounds.','Three revision ticks, PYQ and weak marks for every JEE topic. Sort by yield and effort to spend your last weeks where they pay the most.','Frequently asked topics marked|Sort by yield and effort|Weak topic flags','Revision 1:90,Revision 2:55,Revision 3:20'],
+['Exam Analytics','Marks become insight.','Save every mock in one place. Follow scores, percentile and subject strength over time, so you can see whether your work is turning into marks.','Trends and comparisons|Percentile estimates|Password lock for casual privacy','Mock 1:48,Mock 2:61,Mock 3:74'],
+['Paper Breakdown','Find the lost marks.','Upload a pdf2cbt result to see accuracy, time and negative marking by chapter. Stop guessing why a score dropped and fix that exact gap.','Chapter and topic analysis|Time and negative marks|JEE Main PYQ percentiles','Concept gaps:35,Rushed:25,Time sinks:40'],
+['Study together','One board for friends.','Share a Session ID and your boards stay in sync. A leaderboard adds friendly competition, and anonymous mode hides your numbers when you want.','Live sync across devices|Leaderboard, global only if you opt in|Anyone with your ID can view and edit','You:70,Friend:62,Study group:81']];
+$('aboutPage').insertAdjacentHTML('beforeend',`<div class="lx lx-about"><section class="ab-hero"><div class="ab-logo">Q<em>T</em>rack</div><h1>${W('Study with proof, not guesswork.')}</h1><p>QTrack is a study companion for JEE and NEET aspirants. It keeps your daily questions, plans, syllabus, revision and mock results together, then shows what they say about your preparation.</p><div class="ab-free"><b>100% free</b><b>0 ads</b><b>No login</b></div><button data-go>Start tracking</button></section>${run('Log Plan Revise Test Analyse Improve')}<section class="ab-pain"><h2>${W('Sound familiar?')}</h2>${[['Mock scores scattered everywhere?','Exam Analytics keeps each test and draws the trend.'],['Unable to plan your day?','The Planner turns chapters into ranked tasks.'],['Studying hard but unsure it works?','Daily counts, goals and weighted progress show it.']].map(([a,b],i)=>`<article style="--i:${i}"><h3>${a}</h3><p>${b}</p></article>`).join('')}</section>${run('Solve Track Reflect Repeat')}<div class="ab-scroll" style="height:${S.length*80+40}vh"><div class="ab-stage"><div id="abSlide"></div><div id="abDots">${'<i></i>'.repeat(S.length)}</div></div></div><section class="ab-hero"><h1>${W('Your next question starts here.')}</h1><button data-go>Open the tracker</button></section></div>`);
+document.querySelector('.lx-about').onclick=e=>e.target.closest('[data-go]')&&showPage('homePage','homeNav');
+let cur=-1;
+function scroll(){const el=document.querySelector('.ab-scroll'), r=el.getBoundingClientRect(); if(!r.height)return;
+ const i=Math.floor(Math.min(.999,Math.max(0,(80-r.top)/(r.height-innerHeight)))*S.length); if(i===cur)return; cur=i;
+ const [name,head,text,pts,g]=S[i];
+ $('abSlide').innerHTML=`<div><small>${name}</small><h3>${W(head)}</h3><p>${text}</p><ul>${pts.split('|').map(x=>`<li>${x}</li>`).join('')}</ul></div><figure>${bars(g)}<figcaption>Sample preview</figcaption></figure>`;
+ [...$('abDots').children].forEach((d,j)=>d.classList.toggle('on',i===j))}
+addEventListener('scroll',scroll,{passive:true});scroll();
 })();
