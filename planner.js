@@ -70,8 +70,9 @@ const apply=applyRemote; applyRemote=r=>{if(!r){state.planner={};return}apply(r)
 (() => {
 const $=id=>document.getElementById(id), iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()), back=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return iso(x)};
 const goal=()=>+localStorage.getItem('qt_goal')||50;
-$('homePage').insertAdjacentHTML('afterbegin',`<section class="lx lx-hero"><div><p id="lxHi"></p><h1 id="lxDay"></h1><p id="lxDate"></p><div class="lx-clock" id="lxClock"></div><button id="lxDl" onclick="openDeadlineModal()"></button><blockquote id="lxQ"></blockquote></div><div class="lx-ring" id="lxRing"></div><div><h3>Solved today</h3><div id="lxBars"></div><button id="lxGoal"></button></div></section><div class="lx lx-week" id="lxWeek"></div><button class="lx lx-next" id="lxNext" onclick="showPage('plannerPage','plannerNav')"></button>`);
-document.body.insertAdjacentHTML('beforeend','<div class="lx lx-focus"><button id="lxFocus">Focus 25:00</button><button id="lxStop" aria-label="Reset timer">↺</button></div>');
+let sel=null;
+$('homePage').insertAdjacentHTML('afterbegin',`<section class="lx lx-hero"><div><p id="lxHi"></p><h1 id="lxDay"></h1><p id="lxDate"></p><div class="lx-clock" id="lxClock"></div><button id="lxDl" onclick="openDeadlineModal()"></button><blockquote id="lxQ"></blockquote></div><div class="lx-ring" id="lxRing"></div><div><h3 id="lxTitle">Solved today</h3><div id="lxBars"></div><button id="lxGoal"></button></div></section><div class="lx lx-week" id="lxWeek"></div><section class="lx lx-next" id="lxNext"></section>`);
+document.body.insertAdjacentHTML('beforeend','<div class="lx lx-focus"><button id="lxFocus">⏱ Study timer 25:00</button><button id="lxStop" aria-label="Reset timer">↺</button></div>');
 
 function tick(){
  const d=state.deadline, ok=d&&d.ts, now=Date.now(), l=ok?Math.max(0,d.ts-now):0, p=ok?Math.min(100,l/Math.max(1,d.ts-(d.start||now))*100):0;
@@ -81,8 +82,10 @@ function tick(){
  $('lxDl').textContent=ok?'Edit deadline':'Set deadline';
 }
 function draw(){
- const us=visibleUserList(), g=goal(), t=todayStr(), dt=new Date(t+'T12:00'), h=new Date().getHours(), q=DAILY_QUOTES[dayOfYear(logicalNow())%DAILY_QUOTES.length];
+ const us=visibleUserList(), g=goal(), now=todayStr(), t=sel||now, dt=new Date(t+'T12:00'), h=new Date().getHours(), q=DAILY_QUOTES[dayOfYear(logicalNow())%DAILY_QUOTES.length];
  $('lxHi').textContent='Good '+(h<12?'morning':h<17?'afternoon':'evening');
+ if(sel)$('lxHi').textContent='Viewing another day. Tap today to return.';
+ $('lxTitle').textContent=sel?'Solved on '+dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):'Solved today';
  $('lxDay').textContent=dt.toLocaleDateString('en-IN',{weekday:'long'});
  $('lxDate').textContent=dt.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
  $('lxQ').innerHTML=escHtml(q.en)+'<br>'+escHtml(q.hi);
@@ -91,16 +94,17 @@ function draw(){
  $('lxGoal').textContent='Change daily goal';
  const m=getMondayOfWeek();
  $('lxWeek').innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=new Date(m);x.setDate(x.getDate()+i);const k=iso(x);
-  return `<button data-d="${k}" class="${k===t?'on':''}">${x.toLocaleDateString('en-IN',{weekday:'short'})}<b>${x.getDate()}</b><small>${us.reduce((a,u)=>a+dayTotal(u.id,k),0)} Qs</small></button>`}).join('');
- const nx=us.flatMap(u=>Object.values((state.planner||{})[u.id]||{}).filter(p=>p.date===t&&!p.done).map(p=>escHtml(u.name+': '+p.title)));
- $('lxNext').innerHTML=nx.length?`<b>Up next</b> ${nx.slice(0,3).join(', ')}${nx.length>3?` and ${nx.length-3} more`:''}`:'<b>No plans left today.</b> Open the planner';
+  return `<button data-d="${k}" class="${k===t?'on':''}${k===now?' now':''}">${x.toLocaleDateString('en-IN',{weekday:'short'})}<b>${x.getDate()}</b><small>${us.reduce((a,u)=>a+dayTotal(u.id,k),0)} Qs</small></button>`}).join('');
+ const day=us.flatMap(u=>Object.values((state.planner||{})[u.id]||{}).filter(p=>p.date===now).map(p=>({...p,u}))).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')), open=day.filter(p=>!p.done);
+ $('lxNext').innerHTML=`<header><h2>Up next</h2><span>${day.length-open.length} of ${day.length} done today</span><button data-open>Open planner</button></header><div>${open.slice(0,6).map(p=>`<article class="p-${p.prio}"><button data-done="${p.u.id}|${p.id}" aria-label="Mark done">✓</button><p><b>${escHtml(p.title)}</b><small>${escHtml([p.u.name,p.subj,p.type,p.time,p.qs?p.qs+' Qs':''].filter(Boolean).join(', '))}</small></p></article>`).join('')||'<p>Nothing pending today. Add a task in the planner.</p>'}</div>`;
  tick();
 }
-$('lxWeek').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const [y,mo]=b.dataset.d.split('-');selCalDate=b.dataset.d;calYear=+y;calMonth=mo-1;renderCalendar();$('calDetail').scrollIntoView({behavior:'smooth',block:'center'})};
+$('lxWeek').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d===todayStr()?null:b.dataset.d;draw()};
+$('lxNext').onclick=e=>{if(e.target.closest('[data-open]'))return showPage('plannerPage','plannerNav');const b=e.target.closest('[data-done]');if(!b)return;const [u,id]=b.dataset.done.split('|');doWrite(()=>fbPut(`/planner/${u}/${id}`,{...state.planner[u][id],done:true}))};
 $('lxGoal').onclick=()=>{const n=parseInt(prompt('Daily question goal for each person',goal()),10);if(n>0){localStorage.setItem('qt_goal',n);draw()}};
 
 let left=1500,end=0,run=null;
-const show=()=>$('lxFocus').textContent=(run?'Pause ':'Focus ')+pad(left/60|0)+':'+pad(left%60);
+const show=()=>$('lxFocus').textContent=(run?'⏸ Pause ':'⏱ Study timer ')+pad(left/60|0)+':'+pad(left%60);
 const stop=()=>{clearInterval(run);run=null};
 $('lxFocus').onclick=()=>{if(run)stop();else{end=Date.now()+left*1000;run=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){stop();left=1500;showToast('Focus done. Take a 5 minute break.')}show()},500)}show()};
 $('lxStop').onclick=()=>{stop();left=1500;show()};
@@ -108,4 +112,28 @@ $('lxStop').onclick=()=>{stop();left=1500;show()};
 const ra=renderAll; renderAll=()=>{ra();draw()};
 const ap=applyRemote; applyRemote=r=>{ap(r);draw()};
 setInterval(tick,1000);
+})();
+
+/* Light mode About */
+(() => {
+const S=[
+['Question Tracker','home','Count every question you solve.','Your daily home. Log solved questions by subject for yourself and friends, and see the effort build up in charts and a calendar.','Add a person with + Person|Tap Subjects and create your subjects|Enter counts, press Add, then Log done to lock the day','Daily goals, streaks and an honest record. A new day starts at 5 AM, so late nights count.'],
+['Planner','planner','Decide today before it starts.','Turn a chapter into a task with subject, type, priority, time and question target. Unfinished work is carried over so it is not forgotten.','Type a chapter or task|Choose subject, type and priority|Tick revise after 1, 7 and 30 days for spaced revision','Day and week views, a next 7 days list and your exam countdown.'],
+['Syllabus Tracker','syllabus','Know how ready you really are.','Chapter progress for JEE, NEET or your own subjects, weighted by importance: A counts 3×, B 2×, C 1.5× and D 1×.','Pick a mode and a person|Open a chapter and set Theory, PYQs or Mastered|Flag backlog and add practice counts','A score that rewards important chapters. Theory earns half; PYQs or Mastered earn full.'],
+['Revision Planner','revision','Revise in rounds, not in panic.','JEE chapters and topics with boxes for three revisions, PYQs and weak areas. A flame marks topics often asked in JEE Main.','Choose a person|Open a chapter and tick topics|Sort by yield and effort','You see what to revise first when time is short.'],
+['Exam Analytics','exam','Turn test scores into direction.','Store mocks and exams, get percentile from rank, and follow trends by subject and chapter.','Tap + Add Test|Enter marks, rank and subject scores|Compare tests, or lock your data with a password','Strengths, weak spots and percentile estimates. The lock is casual privacy, not strong security.'],
+['Paper Breakdown','breakdown','Find where the marks went.','Upload a pdf2cbt result and study accuracy, time, negative marks and potential score, including previous year JEE Main shifts.','Upload the export file|Copy the prompt into ChatGPT to tag chapters|Paste the reply and save the test','A clear list of what to fix before the next paper.'],
+['Study Tracker','study','Time your deep work.','Stopwatch, timer and Pomodoro for focus sessions. This section is paused while bugs are fixed.','Meanwhile, use the study timer on the Tracker page','The quick timer does not save your minutes.'],
+['Leaderboard','leaderboard','Friendly pressure works.','Rank people in your session by today, week, month or all time, and by subject.','Open the board|Choose a period and subject|Switch to Global only if you want to share','Motivation from friends. Global sharing is off until you turn it on.'],
+['Sessions and privacy','home','Study together, live.','One Session ID links your devices and friends to the same board.','Tap ⚡ in the header|Share your ID or invite link|Use 🕶 on your card to hide your numbers from others','Anyone with your Session ID can view and edit shared data, so share it with care.'],
+['Update Log','changelog','See how QTrack grows.','Every version and what changed in it.','Open it after an update to see what is new','You never miss a new feature.']];
+const W=t=>t.split(' ').map((w,i)=>`<span class="w" style="--i:${i}">${w}</span>`).join(' ');
+const words='<span>Log</span><span>Plan</span><span>Revise</span><span>Test</span><span>Analyse</span><span>Improve</span>';
+document.getElementById('aboutPage').insertAdjacentHTML('beforeend',`<div class="lx lx-about"><section class="ab-hero"><small>FOR JEE AND NEET ASPIRANTS</small><h1>${W('Study with proof, not guesswork.')}</h1><p>QTrack brings your practice, plans, syllabus and test results into one calm place, so you always know what you did and what to do next.</p><button onclick="showPage('homePage','homeNav')">Start tracking</button></section><div class="ab-run"><div>${words.repeat(4)}</div></div><h2>Every section, explained.</h2><div class="ab-tour"><nav>${S.map((s,i)=>`<button data-i="${i}"><i>${pad(i+1)}</i>${s[0]}</button>`).join('')}</nav><article id="abPanel"></article></div></div>`);
+const nav=document.querySelector('.ab-tour nav'), panel=document.getElementById('abPanel');
+function pick(i){const [name,pg,head,text,how,gain]=S[i];
+ panel.innerHTML=`<small>${pad(i+1)} / ${name.toUpperCase()}</small><h3>${W(head)}</h3><p>${text}</p><h4>How to use it</h4><ol>${how.split('|').map((x,j)=>`<li style="--i:${j}">${x}</li>`).join('')}</ol><blockquote><b>What you gain.</b> ${gain}</blockquote><button onclick="showPage('${pg}Page','${pg}Nav')">Open ${i===8?'Tracker':name}</button>`;
+ nav.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j));}
+nav.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;pick(+b.dataset.i);if(innerWidth<800)panel.scrollIntoView({behavior:'smooth'})};
+pick(0);
 })();
