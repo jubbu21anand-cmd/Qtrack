@@ -23,16 +23,21 @@ document.querySelector('.page-wrap').insertAdjacentHTML('beforeend',`<div class=
 <aside><section class="pl-card"><h2>Carried over</h2><div id="plOld"></div></section><section class="pl-card"><h2>Next 7 days</h2><div id="plNext"></div></section></aside></div></div></div>`);
 
 const mine=()=>Object.values((state.planner||{})[uid]||{}).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
-const item=(p,old)=>`<div class="pl-item ${p.done?'done':''} p-${p.prio}"><input type="checkbox" data-a="done" data-id="${p.id}" ${p.done?'checked':''} aria-label="Done"><div><b>${escHtml(p.title)}</b><small>${[p.subj,p.type,p.time,p.qs?p.qs+' Qs':'',p.date!==day?fmt(p.date,{day:'numeric',month:'short'}):''].filter(Boolean).join(', ')}</small></div>${old?`<button data-a="move" data-id="${p.id}">Move to today</button>`:''}<button data-a="del" data-id="${p.id}" aria-label="Delete">✕</button></div>`;
+const ST={none:'Not started',part:'Partly done',done:'Done'}, stOf=p=>p.st||(p.done?'done':'none'), nxt=s=>({none:'part',part:'done',done:'none'})[s];
+const ICON={none:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>',part:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',done:'<circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.8 12.4l2.9 2.9 5.6-6" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
+window.plStOf=stOf; window.plNext=nxt;
+window.plStBtn=(p,attr,x='')=>`<button class="pl-st ${stOf(p)}" ${attr}="${p.id}" ${x} aria-label="${ST[stOf(p)]}. Tap to change" title="${ST[stOf(p)]}"><svg viewBox="0 0 24 24">${ICON[stOf(p)]}</svg></button>`;
+let mvOpen=null;
+const item=(p,old)=>`<div class="pl-wrap"><div class="pl-item ${stOf(p)} p-${p.prio}">${plStBtn(p,'data-id','data-a="st"')}<div><b>${escHtml(p.title)}</b><small>${[p.subj,p.type,p.time,p.qs?p.qs+' Qs':'',stOf(p)==='part'?'partly done':'',p.date!==day?fmt(p.date,{day:'numeric',month:'short'}):''].filter(Boolean).join(', ')}</small></div>${old?`<button data-a="move" data-id="${p.id}">Move to today</button>`:''}<button data-a="mv" data-id="${p.id}" class="${mvOpen===p.id?'on':''}">Move</button><button data-a="del" data-id="${p.id}" aria-label="Delete">\u2715</button></div>${mvOpen===p.id?`<div class="pl-mv"><span>Move to</span><button data-a="tmr" data-id="${p.id}">Tomorrow</button><input type="date" data-mvdate="${p.id}" min="${todayStr()}" aria-label="Pick a date"></div>`:''}</div>`;
 const list=(a,empty,old)=>a.map(p=>item(p,old)).join('')||`<p class="pl-empty">${empty}</p>`;
 
 function render(){
  const us=userList(); if(!us.some(u=>u.id===uid)) uid=us[0]?.id||null;
  const all=mine(), mon=add(day,-((new Date(day+'T12:00').getDay()+6)%7)), days=[...Array(7)].map((_,i)=>add(mon,i));
- const shown=all.filter(p=>week?days.includes(p.date):p.date===day), done=shown.filter(p=>p.done).length, d=state.deadline;
+ const shown=all.filter(p=>week?days.includes(p.date):p.date===day), done=shown.filter(p=>stOf(p)==='done').length, part=shown.filter(p=>stOf(p)==='part').length, d=state.deadline;
  $('plDay').textContent=week?'This week':fmt(day,{weekday:'long'});
  $('plSub').textContent=fmt(day,{day:'numeric',month:'long',year:'numeric'})+(d?.ts>Date.now()?`. ${Math.ceil((d.ts-Date.now())/864e5)} days to ${d.name}.`:'');
- $('plPct').innerHTML=`${shown.length?Math.round(done/shown.length*100):0}%<small>${done} of ${shown.length} done, ${shown.reduce((s,p)=>s+(p.qs||0),0)} Qs planned</small>`;
+ $('plPct').innerHTML=`${shown.length?Math.round((done+part/2)/shown.length*100):0}%<small>${done} of ${shown.length} done${part?', '+part+' partly':''}, ${shown.reduce((s,p)=>s+(p.qs||0),0)} Qs planned</small>`;
  $('plPeople').innerHTML=us.map(u=>`<button data-a="user" data-id="${u.id}" class="${u.id===uid?'on':''}">${escHtml(u.name)}</button>`).join('')||'<p class="pl-empty">Add a person on the Tracker page first.</p>';
  $('plDate').value=day; $('plView').textContent=week?'Show day':'Show week';
  $('plStrip').innerHTML=days.map(x=>`<button data-a="pick" data-id="${x}" class="${x===day?'on':''}">${fmt(x,{weekday:'short'})}<b>${+x.slice(8)}</b></button>`).join('');
@@ -52,13 +57,16 @@ async function addPlan(){
 $('plannerPage').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]'); if(!b) return; const {a,id}=b.dataset, p=((state.planner||{})[uid]||{})[id];
  if(a==='add') return addPlan();
- if(a==='done') return doWrite(()=>put({...p,done:!p.done})).then(render);
+ if(a==='st'){const n=nxt(stOf(p));return doWrite(()=>put({...p,st:n,done:n==='done'})).then(render)}
+ if(a==='mv'){mvOpen=mvOpen===id?null:id;return render()}
+ if(a==='tmr') return doWrite(()=>put({...p,date:add(todayStr(),1)})).then(()=>{mvOpen=null;render()});
  if(a==='move') return doWrite(()=>put({...p,date:todayStr()}));
  if(a==='del') return confirm('Delete this plan?')&&doWrite(()=>fbDelete(`/planner/${uid}/${id}`));
  if(a==='type') types.has(id)?types.delete(id):types.add(id); if(a==='user') uid=id; if(a==='pick') day=id; if(a==='prio') prio=id; if(a==='view') week=!week; if(a==='today') day=todayStr();
  if(a==='prev') day=add(day,week?-7:-1); if(a==='next') day=add(day,week?7:1);
  render();
 });
+$('plannerPage').addEventListener('change',e=>{const d=e.target.closest('[data-mvdate]');if(!d||!d.value)return;const q=((state.planner||{})[uid]||{})[d.dataset.mvdate];if(q)doWrite(()=>put({...q,date:d.value})).then(()=>{mvOpen=null;render()})});
 $('plDate').onchange=e=>{day=e.target.value||todayStr();render()};
 
 /* hook into the existing app */
@@ -98,11 +106,11 @@ function draw(){
   return `<button data-d="${k}" class="${k===t?'on':''}${k===now?' now':''}">${x.toLocaleDateString('en-IN',{weekday:'short'})}<b>${x.getDate()}</b><small>${us.reduce((a,u)=>a+dayTotal(u.id,k),0)} Qs</small></button>`}).join('');
  if(!us.some(u=>u.id===who))who=null;
  const of=id=>Object.values((state.planner||{})[id]||{}).filter(p=>p.date===now);
- $('lxNext').innerHTML=`<header><h2>Today's plan</h2><button data-open>Open planner</button></header><nav>${us.map(u=>`<button data-u="${u.id}" class="${who===u.id?'on':''}">${escHtml(u.name)}<b>${of(u.id).length}</b></button>`).join('')}</nav>${who?`<div>${of(who).map(p=>`<article class="p-${p.prio}"><input type="checkbox" data-done="${p.id}" ${p.done?'checked':''}><p><b>${escHtml(p.title)}</b><small>${escHtml([p.subj,p.type,p.time].filter(Boolean).join(', '))}</small></p></article>`).join('')||'<p>No tasks set today.</p>'}</div>`:''}`;
+ $('lxNext').innerHTML=`<header><h2>Today's plan</h2><button data-open>Open planner</button></header><nav>${us.map(u=>`<button data-u="${u.id}" class="${who===u.id?'on':''}">${escHtml(u.name)}<b>${of(u.id).length}</b></button>`).join('')}</nav>${who?`<div>${of(who).map(p=>`<article class="p-${p.prio}">${plStBtn(p,'data-st')}<p><b>${escHtml(p.title)}</b><small>${escHtml([p.subj,p.type,p.time].filter(Boolean).join(', '))}</small></p><button data-tm="${p.id}">Tomorrow</button></article>`).join('')||'<p>No tasks set today.</p>'}</div>`:''}`;
  tick();
 }
 $('lxWeek').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d===todayStr()?null:b.dataset.d;draw()};
-$('lxNext').onclick=e=>{const t=e.target;if(t.closest('[data-open]'))return showPage('plannerPage','plannerNav');const u=t.closest('[data-u]');if(u){who=who===u.dataset.u?null:u.dataset.u;return draw()}const id=t.dataset.done;if(id){const p=state.planner[who][id];doWrite(()=>fbPut(`/planner/${who}/${id}`,{...p,done:!p.done}))}};
+$('lxNext').onclick=e=>{const t=e.target;if(t.closest('[data-open]'))return showPage('plannerPage','plannerNav');const u=t.closest('[data-u]');if(u){who=who===u.dataset.u?null:u.dataset.u;return draw()}const st=t.closest('[data-st]');if(st){const p=state.planner[who][st.dataset.st],n=plNext(plStOf(p));return doWrite(()=>fbPut(`/planner/${who}/${p.id}`,{...p,st:n,done:n==='done'}))}const tm=t.closest('[data-tm]');if(tm){const p=state.planner[who][tm.dataset.tm],x=new Date(todayStr()+'T12:00');x.setDate(x.getDate()+1);return doWrite(()=>fbPut(`/planner/${who}/${p.id}`,{...p,date:iso(x)}))}};
 $('lxGoal').onclick=()=>{const n=parseInt(prompt('Daily question goal for each person',goal()),10);if(n>0){localStorage.setItem('qt_goal',n);draw()}};
 
 
@@ -119,7 +127,6 @@ if(!localStorage.getItem('qttrack_theme'))document.documentElement.dataset.theme
 const toAbout=()=>{if(!pathSlug()){routing=true;showPage('aboutPage','aboutNav');routing=false}};
 document.addEventListener('DOMContentLoaded',toAbout); addEventListener('popstate',toAbout);
 document.querySelector('.logo sub').textContent=$('sidebarVersionTag').textContent='1.3.1';
-document.querySelector('.changelog-wrap').insertAdjacentHTML('afterbegin','<div class="cl-version"><span class="cl-ver-num">1.3.1</span><ul class="cl-items"><li>New About page, zoomable graphs and calendar, personal insights, goal streaks and a better planner</li></ul></div>');
 
 /* chapter picker */
 const ch=Object.values(SYLLABUS_DATA).flatMap(e=>Object.values(e).flatMap(s=>s.chapters.map(c=>[c.name,s.name==='Mathematics'?'Maths':s.name]))).filter((c,i,a)=>a.findIndex(x=>x[0]===c[0])===i);
@@ -155,7 +162,7 @@ function month(pick){const y=cm.getFullYear(),m=cm.getMonth(),us=visibleUserList
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=y+'-'+pad(m+1)+'-'+pad(d),t=us.reduce((a,u)=>a+dayTotal(u.id,k),0);h+=`<button data-k="${k}" class="${k===dl()?'dl':''}${k===pick?' on':''}">${d}<small>${k===dl()?escHtml(state.deadline.name):t||''}</small>${us.some(u=>dayTotal(u.id,k)>=goal())?'<i class="ok"></i>':''}</button>`}
  $('zmBody').innerHTML=`<div class="zm-f"><button data-m="-1">‹</button><h2>${cm.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button data-m="1">›</button></div><div class="zm-cal">${h}</div><h3>${dateLabel(pick)}</h3>${us.map(u=>`<p>${dayTotal(u.id,pick)>=goal()?'<i class="ok"></i>':''}<b>${escHtml(u.name)}</b> ${dayTotal(u.id,pick)} / ${goal()} questions</p>`).join('')}`;
  $('zmBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){cm.setMonth(cm.getMonth()+ +b.dataset.m);month(pick)}else month(b.dataset.k)}}
-$('homePage').addEventListener('click',e=>{if(!light()||e.target.closest('button,input,select,label,a'))return;const c=e.target.closest('.user-card:not(.anon-locked-card)'),g=e.target.closest('.chart-section');if(!c&&!g)return;e.stopPropagation();$('zmBody').onclick=$('zmBody').onchange=null;
+$('homePage').addEventListener('click',e=>{if(e.target.closest('button,input,select,label,a'))return;const c=e.target.closest('.user-card:not(.anon-locked-card)'),g=e.target.closest('.chart-section');if(!c&&!g)return;e.stopPropagation();$('zmBody').onclick=$('zmBody').onchange=null;
  if(c)return person(c,c.dataset.uid);
  if(g.querySelector('#calGrid')){cm=new Date(calYear,calMonth,1);open(g,'');return month(todayStr())}graph(g)},true);
 const rc=renderCalendar; renderCalendar=()=>{rc();const k=dl();k&&document.querySelector(`#calGrid [onclick*="${k}"]`)?.classList.add('dl')};

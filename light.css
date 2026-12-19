@@ -153,3 +153,13 @@
 #abDots{display:flex;justify-content:center;gap:.4rem}#abDots i{width:8px;height:8px;border-radius:9px;background:#e3d3ab;transition:.3s}#abDots .on{width:28px;background:#a87512}
 @media(max-width:600px){#abSlide{font-size:.82rem;gap:.7rem}#abSlide figure{padding:1rem}}
 @media(prefers-reduced-motion:reduce){.ab-free b,.ab-pain article,#abSlide>*,.gl i{animation:none}}
+
+/* 1.3.1 planner: status icons and move menu (both themes) */
+.pl-wrap{margin-top:.4rem}.pl-wrap .pl-item{margin-top:0}
+.pl-st{width:26px;height:26px;flex:none;padding:0!important;border:0!important;background:none!important;color:var(--accent,#8f620d);cursor:pointer;border-radius:50%!important}
+.pl-st svg{display:block;width:100%;height:100%}.pl-st.none{opacity:.6}
+.pl-item.part b{opacity:.85}
+.pl-mv{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.25rem;padding:.5rem .7rem;border:1px dashed var(--border);border-radius:var(--radius);font-size:.74rem;color:var(--muted)}
+.pl-mv input[type=date]{flex:1 1 130px}
+.lx-next article .pl-st{width:24px;height:24px}.lx-next article>p{flex:1;margin:0}
+.lx-next article>button[data-tm]{font-size:.7rem;padding:.3rem .7rem}
