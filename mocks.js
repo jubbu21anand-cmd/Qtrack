@@ -14,7 +14,7 @@ const steps = [
  'Download the mock file from the list above. Keep it where you can find it, such as your Downloads folder.',
  'Tap <b>Click here to go to the test interface</b>. pdf2cbt opens in a new tab.',
  'On pdf2cbt, choose <b>Test Interface</b> (CBT) from the top menu.',
- 'Upload the file you downloaded. If the mock also has a PDF or ZIP, upload that as well.',
+ 'Upload the mock file you downloaded (a ZIP or JSON). If the mock also comes with a PDF, upload that as well.',
  'Under <b>Test Settings</b>, set the test name and the time (180 minutes for a full JEE Main paper).',
  'Tap <b>Prepare Test</b>, wait until it finishes, then start. On a phone, open <b>Customize UI</b>, then <b>Main Layout</b>, and change <b>Main Layout Size</b> until the screen fits.',
  'Submit when you are done. The results page opens by itself.',
