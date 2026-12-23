@@ -25,23 +25,57 @@ async function fbGet(path) {
   return r.json();
 }
 
-async function fbPut(path, data) {
-  const r = await fetch(dbUrl(path), {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
+/* ── Instant saving ──
+   Inside doWrite() the screen is updated immediately from local data and the Firebase request is sent in the
+   background, in order. Outside doWrite() fbPut/fbDelete behave exactly as before. */
+let optimistic = false, pendingNet = 0, netFailed = false, writeGen = 0, netQ = Promise.resolve();
+function setLocal(path, data) {
+  const k = path.split('/').filter(Boolean);
+  if (!k.length || k[0] === 'meta') return;
+  const trail = [state];
+  let o = state;
+  for (let i = 0; i < k.length - 1; i++) {
+    if (o[k[i]] == null || typeof o[k[i]] !== 'object') o[k[i]] = {};
+    o = o[k[i]]; trail.push(o);
+  }
+  const last = k[k.length - 1];
+  if (data === undefined || data === null) {
+    delete o[last];
+    for (let i = trail.length - 1; i > 0; i--) { if (Object.keys(trail[i]).length) break; delete trail[i - 1][k[i - 1]]; }   // like Firebase, drop empty parents
+  } else o[last] = JSON.parse(JSON.stringify(data));
+}
+function queueNet(fn) {
+  pendingNet++; setSyncStatus('saving');
+  const p = netQ.then(fn);
+  netQ = p.catch(() => {});
+  p.catch(e => { console.error('Save failed:', e); netFailed = true; })
+   .then(async () => {
+     if (--pendingNet) return;
+     if (netFailed) {
+       netFailed = false; setSyncStatus('error'); showToast('Could not save — check your internet');
+       try { applyRemote(await fbGet('')); } catch (e) {}
+       return;
+     }
+     try { await bumpMeta(); setSyncStatus('ok'); } catch (e) { setSyncStatus('error'); }
+   });
+}
+async function rawPut(path, data) {
+  const r = await fetch(dbUrl(path), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   if (!r.ok) throw new Error(`PUT ${path} → ${r.status}`);
   return r.json();
 }
-
+async function fbPut(path, data) {
+  if (optimistic) { setLocal(path, data); queueNet(() => rawPut(path, data)); return data; }
+  return rawPut(path, data);
+}
 async function fbDelete(path) {
+  if (optimistic) { setLocal(path, null); queueNet(() => fetch(dbUrl(path), { method: 'DELETE' }).then(r => { if (!r.ok) throw new Error('DELETE ' + path); })); return; }
   await fetch(dbUrl(path), { method: 'DELETE' });
 }
 
 async function bumpMeta() {
   const ts = Date.now();
-  await fbPut('/meta', { ts });
+  await rawPut('/meta', { ts });
   lastKnownTs = ts;
   return ts;
 }
@@ -50,26 +84,18 @@ async function bumpMeta() {
 // All mutations go through doWrite() which serialises writes and
 // re-fetches the full state afterwards so UI is always consistent.
 async function doWrite(writeFn) {
-  if (isWriting) { showToast('Please wait…'); return false; }
-  isWriting = true;
-  setSyncStatus('saving');
-  stopPoll(); // pause polling during write
+  writeGen++; optimistic = true;
   try {
     await writeFn();
-    await bumpMeta();
-    // Re-fetch authoritative state from Firebase
-    const fresh = await fbGet('');
-    applyRemote(fresh);
-    setSyncStatus('ok');
-    return true;
   } catch (e) {
     console.error('Write failed:', e);
-    setSyncStatus('error');
+    optimistic = false; setSyncStatus('error');
+    try { applyRemote(await fbGet('')); } catch (e2) {}
     return false;
-  } finally {
-    isWriting = false;
-    startPoll(); // resume polling
   }
+  optimistic = false;
+  applyRemote(state);   // redraw instantly from local data; the save continues in the background
+  return true;
 }
 
 /* ── Apply remote state to local ── */
@@ -263,13 +289,14 @@ function stopPoll() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
 }
 async function poll() {
-  if (isWriting) return;
+  if (isWriting || pendingNet) return;
+  const gen = writeGen;
   try {
     const meta = await fbGet('/meta');
     const ts = meta && meta.ts ? meta.ts : 0;
     if (ts > lastKnownTs) {
       const remote = await fbGet('');
-      if (!isWriting) { // still not writing after fetch
+      if (!isWriting && !pendingNet && gen === writeGen) { // nothing was saved while we were downloading
         applyRemote(remote);
         setSyncStatus('ok');
       }
