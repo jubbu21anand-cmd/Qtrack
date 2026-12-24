@@ -1101,7 +1101,7 @@ function renderExamPred() {
     <div style="font-size:.6rem;font-weight:700;color:var(--ex-muted);margin-bottom:.3rem">How was the paper?</div>
     <div class="exam-diff-pick" style="margin-bottom:.6rem">${D.map(([k, l, c]) => `<button class="exam-diff-pick-btn ${c} ${examPredDiff === k ? 'selected' : ''}" id="examPredD_${k}" onclick="examPredDiffSet('${k}')">${l}</button>`).join('')}</div>
     <div id="examPredOut"></div>
-    <div style="font-size:.58rem;color:var(--ex-muted);line-height:1.5;margin-top:.6rem">Based on the marks-vs-percentile tables of past JEE Main shifts (2021–2026) built into QTrack — the range is the middle half of past shifts of that difficulty. Nothing below the 90th percentile is shown.</div>
+    <div style="font-size:.58rem;color:var(--ex-muted);line-height:1.5;margin-top:.6rem">Based on the marks-vs-percentile tables of past JEE Main shifts (2021–2026) built into Exponentra — the range is the middle half of past shifts of that difficulty. Nothing below the 90th percentile is shown.</div>
   </div>`;
   examPredCalc();
 }

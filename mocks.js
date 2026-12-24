@@ -1,4 +1,4 @@
-/* QTrack 1.3.1 — Mocks page. The list is read straight from the /mocks folder of the GitHub repo,
+/* Exponentra 1.3.1 — Mocks page. The list is read straight from the /mocks folder of the GitHub repo,
    so only whoever can commit to the repo (the developer) can add mocks. */
 (() => {
 const $ = id => document.getElementById(id);
@@ -22,11 +22,11 @@ const steps = [
 ];
 document.querySelector('.page-wrap').insertAdjacentHTML('beforeend', `<div class="page" id="mocksPage"><div class="mk">
 <h1>Mock <em>tests</em></h1>
-<p class="mk-sub">Free mocks added by the QTrack developer. Download one, open it in the test interface and solve it like the real exam.</p>
+<p class="mk-sub">Free mocks added by the Exponentra developer. Download one, open it in the test interface and solve it like the real exam.</p>
 <a class="mk-cta" href="${PDF2CBT}" target="_blank" rel="noopener noreferrer">Click here to go to the test interface ${ARROW}</a>
 <h2>Available mocks</h2><div id="mkList" class="mk-list"><p class="mk-sub">Loading…</p></div>
 <h2>How to take a mock</h2><ol class="mk-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
-<p class="mk-note">The test interface is pdf2cbt, a free open-source tool by TheMoonVyy. It is not part of QTrack, needs no login, and keeps your test inside your own browser.</p>
+<p class="mk-note">The test interface is pdf2cbt, a free open-source tool by TheMoonVyy. It is not part of Exponentra, needs no login, and keeps your test inside your own browser.</p>
 </div></div>`);
 $('mocksPage').addEventListener('click', e => {
  if (e.target.closest('[data-bd]')) { e.preventDefault(); showPage('breakdownPage', 'breakdownNav'); }

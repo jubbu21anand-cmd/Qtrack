@@ -179,3 +179,5 @@
 .mk-steps li::marker{color:var(--accent,#8f620d);font-weight:700}
 .mk-note{margin-top:1.2rem;font-size:.78rem;color:var(--muted);line-height:1.6}.mk-note a,.mk-sub a{color:var(--text)}
 @media(max-width:430px){[data-theme="light"] #topNav{max-width:calc(100vw - 16px)}[data-theme="light"] #topNav button{padding:.5rem .5rem;font-size:.72rem}}
+@media(max-width:560px){[data-theme="light"] .logo{font-size:1.45rem}[data-theme="light"] .logo-ic{width:1.1em;height:1.1em}[data-theme="light"] .beta-tag{display:none}}
+@media(max-width:480px){[data-theme="light"] .session-badge,[data-theme="light"] .sync-wrap{display:none}[data-theme="light"] .header-right{gap:.3rem}}

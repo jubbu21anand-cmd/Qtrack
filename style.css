@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════
-   QTrack 0.5.0 — style.css
+   Exponentra 0.5.0 — style.css
 ═══════════════════════════════════════════════════ */
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
 
@@ -915,3 +915,14 @@ footer { text-align: center; padding: 1.25rem 1rem 1rem; font-size: .58rem; lett
 .qv-t td:nth-child(n+4) { font-family: 'DM Mono', monospace; white-space: nowrap; }
 .qv-n { font-family: 'DM Mono', monospace; font-weight: 700; color: #8aa0c6; }
 .qv-ok { color: #22c55e; font-weight: 700; } .qv-no { color: #ef4444; font-weight: 700; } .qv-dim { color: #8aa0c6; }
+
+/* ═══ 1.3.2: Exponentra logo, install, offline ═══ */
+.logo,.sidebar-logo{display:flex;align-items:center;gap:.45rem}
+.logo-ic{width:1.25em;height:1.25em;border-radius:24%;flex:none;display:block}
+.logo sub{align-self:flex-end}
+#offBar{display:none;position:fixed;left:0;right:0;top:var(--header-h);z-index:190;padding:.5rem 1rem;text-align:center;font-size:.72rem;line-height:1.5;font-weight:600;background:#d4a24c;color:#1a1208}
+body.is-offline #offBar{display:block}
+body.is-offline .page-wrap{padding-top:calc(var(--header-h) + 2.4rem)}
+.ins-row{display:flex;flex-direction:column;gap:.2rem;padding:.7rem 0;border-bottom:1px solid var(--border);font-size:.8rem;line-height:1.55}
+.ins-row b{font-size:.82rem}.ins-row span{color:var(--muted)}.ins-row span b{color:var(--text);font-size:inherit}
+@media(max-width:520px){.logo{font-size:1.15rem}#syncLabel{display:none}}

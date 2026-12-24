@@ -2,13 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>QTrack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Exponentra</title>
+<meta name="description" content="Exponentra: your mantra to success! Track questions, plan your day, follow your syllabus and analyse your mocks.">
+<meta name="theme-color" content="#11100e">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exponentra">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/breakdown.css">
 <link rel="stylesheet" href="/light.css">
 <link rel="stylesheet" href="/dark.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="/chart.umd.js"></script>
 </head>
 <body>
 
@@ -18,7 +28,7 @@
     <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
-    <div class="logo">Q<em>T</em>rack <span class="beta-tag">beta</span> <sub>1.3.0</sub></div>
+    <div class="logo"><img class="logo-ic" src="/icon.svg" alt="" width="34" height="34">Exponentra <span class="beta-tag">beta</span> <sub>1.3.2</sub></div>
   </div>
   <div class="header-right">
     <div class="sync-wrap"><span id="syncDot"></span><span id="syncLabel">—</span></div>
@@ -45,7 +55,7 @@
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-head">
-    <div class="sidebar-logo">Q<em>T</em>rack</div>
+    <div class="sidebar-logo"><img class="logo-ic" src="/icon.svg" alt="" width="34" height="34">Exponentra</div>
     <button class="sidebar-close" onclick="closeSidebar()">✕</button>
   </div>
   <div class="sidebar-nav">
@@ -62,7 +72,7 @@
     <button class="nav-item" onclick="openModal('customiseModal');closeSidebar()">Customise</button>
     <button class="nav-item" onclick="openModal('sessionModal');closeSidebar()">Session</button>
   </div>
-  <div class="sidebar-foot">QTrack <span id="sidebarVersionTag">1.3.0</span> · Beta · qttrack.vercel.app</div>
+  <div class="sidebar-foot">Exponentra <span id="sidebarVersionTag">1.3.2</span> · Beta</div>
 </nav>
 
 <!-- ═══ PAGES ════════════════════════════════════════════════ -->
@@ -351,8 +361,8 @@
 <!-- ABOUT ------------------------------------------------------- -->
 <div class="page" id="aboutPage">
   <div class="about-wrap">
-    <div class="about-h1">Q<em>T</em>rack</div>
-    <div class="about-version">Version 1.3.0 · Beta · qttrack.vercel.app</div>
+    <div class="about-h1">Exponentra</div>
+    <div class="about-version">Version 1.3.2 · Beta</div>
 
     <div class="about-subtabs">
       <button class="about-subtab-btn active" id="aboutSubtab_general" onclick="setAboutSubtab('general')">General</button>
@@ -367,13 +377,13 @@
     <div class="how-step"><div class="how-num">4</div><div class="how-text"><strong>Connect a friend</strong> — tap ⚡ in the header, copy your Session ID, and send it. Your friend pastes it in "Join a Session" and hits Join. Both boards sync live.</div></div>
     <div class="how-step"><div class="how-num">5</div><div class="how-text"><strong>Track progress</strong> — use the chart views (Today / By Day / Week / Month / All-Time), the calendar, and the Leaderboard tab. Week view has ‹ › arrows to browse previous weeks; Month view has a dropdown to jump straight to any month.</div></div>
     <div class="how-step"><div class="how-num">6</div><div class="how-text"><strong>Go anonymous</strong> — tap the 🕶 icon on your card to hide your numbers from every other device in the session. Only your own device keeps showing your real progress; everyone else just sees a locked "Anonymous" card. Tap 🕶 again on the same device to turn it back off.</div></div>
-    <div class="how-step"><div class="how-num">7</div><div class="how-text"><strong>Study Tracker</strong> — open it from the ☰ menu. Tap a person's name to give them a ring timer. Choose <strong>Stopwatch</strong> to count up freely, <strong>Timer</strong> to count down a fixed number of minutes, or <strong>Pomodoro</strong> for the classic work/break cycle — set your work length and QTrack automatically gives a break (with a long break every 4th round) and flashes it on screen. Several people can run their own timers on the same device at once. Focus time saves automatically to that person's Focus Calendar and weekly chart.</div></div>
+    <div class="how-step"><div class="how-num">7</div><div class="how-text"><strong>Study Tracker</strong> — open it from the ☰ menu. Tap a person's name to give them a ring timer. Choose <strong>Stopwatch</strong> to count up freely, <strong>Timer</strong> to count down a fixed number of minutes, or <strong>Pomodoro</strong> for the classic work/break cycle — set your work length and Exponentra automatically gives a break (with a long break every 4th round) and flashes it on screen. Several people can run their own timers on the same device at once. Focus time saves automatically to that person's Focus Calendar and weekly chart.</div></div>
     <div class="how-step"><div class="how-num">8</div><div class="how-text"><strong>Exam Analytics</strong> — open it from the ☰ menu. Pick a mode at the top (JEE / NEET / Boards / Other) so competitive and board exam scores never get mixed into the same average. Tap <strong>+ Add Test</strong>, enter total marks, marks obtained, rank, total candidates appeared, and a per-subject breakdown — percentile is calculated for you. Every test becomes its own colour-graded card (green = strong, yellow = average, red = weak) with JM/JA badges for JEE Main/Advanced mocks, editable and openable for analysis any time. Tap Analysis to reveal the progress, rank, radar and subject-wise charts.</div></div>
 
-    <div class="about-h2">About QTrack</div>
-    <p class="about-p">QTrack is a simple study tracking platform designed to help users organise their work, monitor progress, and keep everything in one place. It supports all subjects and is made to work across devices so your data stays connected wherever you use it.</p>
-    <p class="about-p">The goal of QTrack is to provide a clean and straightforward experience without unnecessary complexity. You can track completed questions, manage subjects, log focus time with the Study Tracker, record and analyse exam performance in Exam Analytics, and maintain a clear record of your progress without relying on scattered notes or multiple apps pretending to "increase productivity" while mainly increasing screen time.</p>
-    <p class="about-p">QTrack is independently developed with the help of modern AI tools to improve features, usability, and development speed while keeping the platform simple and user-focused.</p>
+    <div class="about-h2">About Exponentra</div>
+    <p class="about-p">Exponentra is a simple study tracking platform designed to help users organise their work, monitor progress, and keep everything in one place. It supports all subjects and is made to work across devices so your data stays connected wherever you use it.</p>
+    <p class="about-p">The goal of Exponentra is to provide a clean and straightforward experience without unnecessary complexity. You can track completed questions, manage subjects, log focus time with the Study Tracker, record and analyse exam performance in Exam Analytics, and maintain a clear record of your progress without relying on scattered notes or multiple apps pretending to "increase productivity" while mainly increasing screen time.</p>
+    <p class="about-p">Exponentra is independently developed with the help of modern AI tools to improve features, usability, and development speed while keeping the platform simple and user-focused.</p>
     <div class="about-note">⚠️ The app is in development phase and may cause bugs and errors. Apologies from the developer's end in advance.</div>
     <div class="about-note-yellow">🚧 Dev note: Beta has been pushed back — we're now aiming to leave Beta by version 1.5.0. Until then, expect fairly frequent updates and the occasional rough edge as new features (like the Paper In-Depth Breakdown, Exam Analytics and Study Tracker) get polished based on feedback.</div>
 
@@ -383,20 +393,20 @@
       <div class="faq-a">A Session ID is a unique code that links multiple devices to the same shared board. Tap ⚡ in the header, copy your Session ID, and send it to your friend. They tap ⚡, paste the ID into "Join a Session" and hit Join. Both of you will see the same data syncing live every 5 seconds. Your session is remembered — you won't need to re-enter it next time.</div>
     </div>
     <div class="faq-item" onclick="toggleFaq(this)">
-      <div class="faq-q">Can QTrack track questions automatically? <span class="faq-chevron">▼</span></div>
-      <div class="faq-a">No — QTrack is a manual tracking tool. You enter how many questions you've completed yourself. This is intentional: automatic tracking would require integration with specific apps or platforms, adding complexity and privacy concerns. The manual approach is fast, simple, and works regardless of where you're studying.</div>
+      <div class="faq-q">Can Exponentra track questions automatically? <span class="faq-chevron">▼</span></div>
+      <div class="faq-a">No — Exponentra is a manual tracking tool. You enter how many questions you've completed yourself. This is intentional: automatic tracking would require integration with specific apps or platforms, adding complexity and privacy concerns. The manual approach is fast, simple, and works regardless of where you're studying.</div>
     </div>
     <div class="faq-item" onclick="toggleFaq(this)">
-      <div class="faq-q">Can QTrack connect with other apps? <span class="faq-chevron">▼</span></div>
-      <div class="faq-a">Currently, no. QTrack does not integrate with third-party apps. All data lives within QTrack's own Firebase database. Integration is on the long-term roadmap but is not available in this version.</div>
+      <div class="faq-q">Can Exponentra connect with other apps? <span class="faq-chevron">▼</span></div>
+      <div class="faq-a">Currently, no. Exponentra does not integrate with third-party apps. All data lives within Exponentra's own Firebase database. Integration is on the long-term roadmap but is not available in this version.</div>
     </div>
     <div class="faq-item" onclick="toggleFaq(this)">
       <div class="faq-q">How can my friends join my session? <span class="faq-chevron">▼</span></div>
-      <div class="faq-a">(1) Tap ⚡ in the header. (2) Copy your Session ID. (3) Send it via WhatsApp or any messaging app. (4) Your friend opens QTrack, taps ⚡, pastes the ID and hits Join. They'll immediately see your board and can add themselves as a person.</div>
+      <div class="faq-a">(1) Tap ⚡ in the header. (2) Copy your Session ID. (3) Send it via WhatsApp or any messaging app. (4) Your friend opens Exponentra, taps ⚡, pastes the ID and hits Join. They'll immediately see your board and can add themselves as a person.</div>
     </div>
     <div class="faq-item" onclick="toggleFaq(this)">
       <div class="faq-q">What does Anonymous mode actually hide, and from whom? <span class="faq-chevron">▼</span></div>
-      <div class="faq-a">Turning on 🕶 Anonymous for a person hides their question counts, subject breakdown, and chart/leaderboard numbers from every other device connected to the session — those devices just see a locked card confirming "Anonymous mode is on," with no numbers. The device that switched it on keeps seeing that person's full real data, since anonymity is remembered per-device, not per-login (QTrack has no accounts). Only the device that turned it on can turn it back off.</div>
+      <div class="faq-a">Turning on 🕶 Anonymous for a person hides their question counts, subject breakdown, and chart/leaderboard numbers from every other device connected to the session — those devices just see a locked card confirming "Anonymous mode is on," with no numbers. The device that switched it on keeps seeing that person's full real data, since anonymity is remembered per-device, not per-login (Exponentra has no accounts). Only the device that turned it on can turn it back off.</div>
     </div>
     <div class="faq-item" onclick="toggleFaq(this)">
       <div class="faq-q">What is the Study Tracker, and what's Pomodoro mode? <span class="faq-chevron">▼</span></div>
@@ -408,10 +418,10 @@
     </div>
     <div class="faq-item" onclick="toggleFaq(this)">
       <div class="faq-q">What is the Global Leaderboard and who can see me on it? <span class="faq-chevron">▼</span></div>
-      <div class="faq-a">It ranks people from every QTrack session together. It is off by default: nothing from your session is published until you open Leaderboard, switch to Global and turn sharing on. When on, each person in your session appears with their name and question totals (people using Anonymous mode appear as "Anonymous"). You can turn it off any time and your entries are removed.</div>
+      <div class="faq-a">It ranks people from every Exponentra session together. It is off by default: nothing from your session is published until you open Leaderboard, switch to Global and turn sharing on. When on, each person in your session appears with their name and question totals (people using Anonymous mode appear as "Anonymous"). You can turn it off any time and your entries are removed.</div>
     </div>
     <div class="faq-item" onclick="toggleFaq(this)">
-      <div class="faq-q">Is AI coming to QTrack? <span class="faq-chevron">▼</span></div>
+      <div class="faq-q">Is AI coming to Exponentra? <span class="faq-chevron">▼</span></div>
       <div class="faq-a">It's on the roadmap. The plan is an AI layer that can look at your Question Tracker, Study Tracker, Syllabus Tracker and Exam Analytics together and actually say something useful — where your weak chapters and your weak exam topics overlap, whether your practice volume matches what your syllabus progress needs, and what to prioritise next. Nothing is live yet and no data is being sent anywhere for this — it's a teaser, not a feature, and it'll be opt-in whenever it does ship.</div>
     </div>
     </div><!-- /aboutGeneralTab -->
@@ -444,7 +454,12 @@
 <!-- CHANGELOG --------------------------------------------------- -->
 <div class="page" id="changelogPage">
   <div class="changelog-wrap">
-<div class="cl-version"><div><span class="cl-ver-num">1.3.0</span></div><ul class="cl-items"><li>New: Planner with subjects, task types, question targets, priorities, spaced revision, carried-over tasks and exam countdown</li><li>New: redesigned light mode with a top-centre menu</li></ul><div class="cl-patch"><span class="cl-patch-num">1.3.1</span><ul class="cl-items"><li>New: redesigned About page, zoomable graphs and calendar, personal insights, goal streaks and a better planner with a chapter picker</li><li>New: redesigned dark mode with new fonts and calmer colours, a greeting and week strip, a Today's plan preview and a larger logo</li><li>New: in dark mode the deadline is now a square card showing the exam name, time left and a journey-completed bar</li><li>New: zoom previews, the calendar deadline marker and goal streaks now work in dark mode too</li><li>New: dark mode About page, one scrolling story covering what QTrack is, how to use it and how progress is counted. It replaces the General and Syllabus tabs</li><li>New: Planner tasks use small progress icons (not started, partly done, done) and can be moved to tomorrow or any date you pick, from the Planner or the Today's plan preview</li><li>New: Mocks page. Download free mock tests added by the developer, with a link and step-by-step guide for taking them in pdf2cbt</li><li>Changed: faster saving. Adding questions, plans and other changes now show up instantly and sync in the background instead of making you wait 1 to 2 seconds</li><li>Changed: patch versions such as 1.3.1 now sit under their main version in this log</li></ul></div></div>
+<div class="cl-version"><div><span class="cl-ver-num">1.3.0</span></div><ul class="cl-items"><li>New: Planner with subjects, task types, question targets, priorities, spaced revision, carried-over tasks and exam countdown</li><li>New: redesigned light mode with a top-centre menu</li></ul><div class="cl-patch"><span class="cl-patch-num">1.3.1</span><ul class="cl-items"><li>New: redesigned About page, zoomable graphs and calendar, personal insights, goal streaks and a better planner with a chapter picker</li><li>New: redesigned dark mode with new fonts and calmer colours, a greeting and week strip, a Today's plan preview and a larger logo</li><li>New: in dark mode the deadline is now a square card showing the exam name, time left and a journey-completed bar</li><li>New: zoom previews, the calendar deadline marker and goal streaks now work in dark mode too</li><li>New: dark mode About page, one scrolling story covering what Exponentra is, how to use it and how progress is counted. It replaces the General and Syllabus tabs</li><li>New: Planner tasks use small progress icons (not started, partly done, done) and can be moved to tomorrow or any date you pick, from the Planner or the Today's plan preview</li><li>New: Mocks page. Download free mock tests added by the developer, with a link and step-by-step guide for taking them in pdf2cbt</li><li>Changed: faster saving. Adding questions, plans and other changes now show up instantly and sync in the background instead of making you wait 1 to 2 seconds</li><li>Changed: patch versions such as 1.3.1 now sit under their main version in this log</li></ul></div><div class="cl-patch"><span class="cl-patch-num">1.3.2</span><ul class="cl-items">
+<li>Changed: QTrack is now Exponentra, with a new name, logo and app icon. The tagline, "Your mantra to success!", is on the About page</li>
+<li>New: install Exponentra as an app on Android, iPhone, Windows and Linux with its own icon. Open Settings and tap Install</li>
+<li>New: offline mode. The app opens without internet, your planner, syllabus, exams and analysis stay usable, and changes you make offline sync when you reconnect. Live session features pause until you are back online</li>
+<li>Changed: charts and fonts are now stored with the app so they work offline too</li>
+</ul></div></div>
 
     <div class="cl-version">
       <div><span class="cl-ver-num">1.2.0</span></div>
@@ -464,7 +479,7 @@
       <div class="cl-patch">
         <span class="cl-patch-num">1.2.2</span>
         <ul class="cl-items">
-          <li>Paper In-Depth Breakdown: Qtrack now checks ChatGPT's reply when you paste chapter tags or an answer key. If something is wrong (unknown chapter name, unreadable question, invalid answer, missing lines) it names the exact questions and gives a short, copyable fix prompt. Paste ChatGPT's corrected lines back in and only those questions are updated. Nothing extra appears when the reply is fine</li>
+          <li>Paper In-Depth Breakdown: Exponentra now checks ChatGPT's reply when you paste chapter tags or an answer key. If something is wrong (unknown chapter name, unreadable question, invalid answer, missing lines) it names the exact questions and gives a short, copyable fix prompt. Paste ChatGPT's corrected lines back in and only those questions are updated. Nothing extra appears when the reply is fine</li>
         </ul>
       </div>
       <div class="cl-patch">
@@ -538,12 +553,12 @@
       <div><span class="cl-ver-num">1.0.0</span></div>
       <ul class="cl-items">
         <li>New: Paper In-Depth Breakdown — upload a pdf2cbt result export and get a full analysis of a mock paper: score, accuracy, negative marks, time spent, plus subject-wise and chapter-wise tables and charts</li>
-        <li>New: built-in JEE chapter and topic database — papers are sorted into chapters and topics without any AI running inside QTrack, so there are no usage limits</li>
+        <li>New: built-in JEE chapter and topic database — papers are sorted into chapters and topics without any AI running inside Exponentra, so there are no usage limits</li>
         <li>New: one-tap ChatGPT prompt — copy the prompt, give it to ChatGPT with your question paper, paste its reply back, and every question is tagged to its chapter and topic automatically</li>
         <li>New: Predictive percentile and Estimated percentile (a most-likely ±3–4 band) based on your Easy / Moderate / Tough rating of the paper</li>
         <li>New: Self-introspection deep-dive — chapter diagnosis (pace, rushed vs stuck mistakes, negative marks, next step), subject efficiency, accuracy by position in each section, biggest time sinks, quick-fix mistakes, a topic hot-list and a "potential score"</li>
         <li>New: a "?" button on every section explains it, and how to bring your paper in, in plain language</li>
-        <li>Beta extended — QTrack is now planned to leave Beta at version 1.5.0</li>
+        <li>Beta extended — Exponentra is now planned to leave Beta at version 1.5.0</li>
       </ul>
       <div class="cl-patch">
         <span class="cl-patch-num">1.0.1</span>
@@ -564,7 +579,7 @@
           <li>New: Quick summary in Self-introspection, powered by a built-in knowledge base for all 66 chapters — how often each is asked in Mains, how scoring it is, and which PYQs to practise</li>
           <li>New: Time analysis — a line graph of minutes per question for each subject, a bar graph of time spent on correct / wrong / skipped questions per subject, a time-split ring and a list of likely "stuck" questions</li>
           <li>New: the ChatGPT prompt now sits behind a glowing "?" copy button instead of being shown on screen</li>
-          <li>New: answer-key route for exports without correct answers — copy a prompt, give ChatGPT your answer-key PDF, paste the reply, and Qtrack marks the paper itself</li>
+          <li>New: answer-key route for exports without correct answers — copy a prompt, give ChatGPT your answer-key PDF, paste the reply, and Exponentra marks the paper itself</li>
           <li>New: "?" help now also covers how the advice is decided, the time charts, the answer key and saving</li>
           <li>Fixed: opening the breakdown no longer loads a demo or an old paper by itself. The demo is never stored and can be closed; a previous real paper is offered as "Resume". "Clear" now works reliably (tap twice, no pop-up)</li>
           <li>Fixed: editing a test in Exam Analytics no longer erases a percentile that was entered without a rank</li>
@@ -582,7 +597,7 @@
         <ul class="cl-items">
           <li>New: JEE Main PYQ mode in Paper In-Depth Breakdown. A small "Giving a JM PYQ? Click here" pop-up appears for a few seconds every time you open the section; it opens a switch with Year, Date and Shift dropdowns</li>
           <li>In PYQ mode the paper-difficulty rating is locked and the Predictive and Estimated percentiles merge into one approximate percentile (two decimals) taken from that exact shift's published data, with a small "estimates made on the basis of …" line underneath. Everything else stays the same</li>
-          <li>New data: marks-vs-percentile tables for 111 JEE Main shifts across 12 sessions from 2021 to 2026 are now built into Qtrack. The normal (non-PYQ) percentile estimates use them too, replacing the earlier two-shift and 29-reading versions</li>
+          <li>New data: marks-vs-percentile tables for 111 JEE Main shifts across 12 sessions from 2021 to 2026 are now built into Exponentra. The normal (non-PYQ) percentile estimates use them too, replacing the earlier two-shift and 29-reading versions</li>
           <li>Method: between published points the percentile is interpolated in a way that follows how rare each percentile is (tested by hiding published points: typically within 0.1 percentile). Above the 99th percentile, shifts that don't publish those rows are extended using the pattern of the 54 shifts that do (typically within 0.05)</li>
           <li>Saving a PYQ attempt to Exam Analytics pre-selects JEE Main, names the test after the shift, takes the difficulty from the shift's data and uses the PYQ estimate as the percentile</li>
           <li>Not covered yet: April 2024 and April 2026 (no table supplied)</li>
@@ -591,7 +606,7 @@
       <div class="cl-patch">
         <span class="cl-patch-num">1.0.5</span>
         <ul class="cl-items">
-          <li>Every section now has its own web address — for example qttrack.vercel.app/question-tracker, /study-tracker, /syllabus-tracker, /exam-analytics, /paper-in-depth-breakdown, /leaderboard, /about and /update-log</li>
+          <li>Every section now has its own web address — for example /question-tracker, /study-tracker, /syllabus-tracker, /exam-analytics, /paper-in-depth-breakdown, /leaderboard, /about and /update-log</li>
           <li>Refreshing the page now keeps you on the same section instead of sending you back to the start; the browser's back and forward buttons move between sections, and a section's address can be bookmarked or shared</li>
           <li>The browser tab title now shows the section you are on</li>
           <li>Invite links always open the site's main page, whichever section you were on when you created them</li>
@@ -819,7 +834,7 @@
 <footer>
   <span>Made by Arnav Anand</span>
   <span style="color:var(--muted2)">·</span>
-  <span>QTrack 1.3.0</span>
+  <span>Exponentra 1.3.2</span>
   <span style="color:var(--muted2)">·</span>
   <button class="footer-feedback" onclick="openModal('feedbackModal')">Feedback</button>
   <button class="footer-feedback" onclick="openModal('bugModal')">Report Bug</button>
@@ -830,41 +845,41 @@
 <!-- ═══ TERMS & CONDITIONS (standalone page) ══════════════════════ -->
 <div class="terms-page" id="termsPage">
   <div class="terms-page-inner">
-    <button class="terms-back-btn" onclick="closeTermsPage()">← Back to QTrack</button>
+    <button class="terms-back-btn" onclick="closeTermsPage()">← Back to Exponentra</button>
     <h1>Terms &amp; Conditions</h1>
-    <p class="terms-updated">Last updated with QTrack v1.3.0</p>
+    <p class="terms-updated">Last updated with Exponentra v1.3.2</p>
 
-    <p>These Terms &amp; Conditions ("Terms") govern your access to and use of QTrack (the "App"), a shared, informal question- and progress-tracking tool built and maintained independently. By opening, browsing, or using the App in any way, you agree to be bound by these Terms in full. If you do not agree with any part of these Terms, you should stop using the App immediately.</p>
+    <p>These Terms &amp; Conditions ("Terms") govern your access to and use of Exponentra (the "App"), a shared, informal question- and progress-tracking tool built and maintained independently. By opening, browsing, or using the App in any way, you agree to be bound by these Terms in full. If you do not agree with any part of these Terms, you should stop using the App immediately.</p>
 
     <h2>1. Nature of the App</h2>
-    <p>QTrack is a hobby project, not a commercial product, and is not offered with any warranty of fitness, accuracy, uptime, or reliability. It is built for casual, personal use between friends preparing for exams and similar self-study tracking. It is not a substitute for professional academic advice, an official record of your performance, or a guaranteed measure of exam readiness.</p>
+    <p>Exponentra is a hobby project, not a commercial product, and is not offered with any warranty of fitness, accuracy, uptime, or reliability. It is built for casual, personal use between friends preparing for exams and similar self-study tracking. It is not a substitute for professional academic advice, an official record of your performance, or a guaranteed measure of exam readiness.</p>
 
     <h2>2. Shared-Session Data Model</h2>
-    <p>QTrack uses a lightweight shared-session model: anyone who has your Session ID can view and, in most cases, edit the data associated with that session, including question counts, subject breakdowns, syllabus progress, focus-timer history, and exam scores, except where a feature (such as Exam Analytics locking or Anonymous mode) has been explicitly used to restrict visibility. You are solely responsible for who you share your Session ID with. QTrack cannot retroactively "unshare" data that has already been viewed, copied, or recorded by someone you gave access to.</p>
+    <p>Exponentra uses a lightweight shared-session model: anyone who has your Session ID can view and, in most cases, edit the data associated with that session, including question counts, subject breakdowns, syllabus progress, focus-timer history, and exam scores, except where a feature (such as Exam Analytics locking or Anonymous mode) has been explicitly used to restrict visibility. You are solely responsible for who you share your Session ID with. Exponentra cannot retroactively "unshare" data that has already been viewed, copied, or recorded by someone you gave access to.</p>
 
     <h2>3. Exam Analytics Lock &amp; Anonymous Mode</h2>
     <p>The Exam Analytics password lock and Anonymous mode are provided as casual, good-faith privacy tools intended to deter friends and classmates from casually viewing your data — they are not, and must not be relied upon as, cryptographically secure or enterprise-grade protections. Passwords are stored in a hashed form within the same shared database used for all other session data. A sufficiently motivated person with direct access to the underlying data store, or who intercepts network traffic, may still be able to access locked or anonymous data. Do not use these features to protect information that would cause you serious harm if exposed. You are responsible for choosing a password that is not trivially guessable by people in your session.</p>
 
     <h2>4. Account-Free, Device-Based Design</h2>
-    <p>The App does not use traditional accounts, logins, or passwords for identity — a "person" in a session is simply a name entered by whoever adds them. QTrack has no way of verifying that the person operating a given device is actually who their card claims to be. You are responsible for the physical and digital security of any device you use to access the App while an Exam Analytics lock or Anonymous mode session is unlocked or active, including locking your device screen, not leaving the App open on shared or public devices, and closing the tab or app when finished.</p>
+    <p>The App does not use traditional accounts, logins, or passwords for identity — a "person" in a session is simply a name entered by whoever adds them. Exponentra has no way of verifying that the person operating a given device is actually who their card claims to be. You are responsible for the physical and digital security of any device you use to access the App while an Exam Analytics lock or Anonymous mode session is unlocked or active, including locking your device screen, not leaving the App open on shared or public devices, and closing the tab or app when finished.</p>
 
     <h2>5. Acceptable Use</h2>
     <p>You agree not to use the App to: (a) harass, impersonate, or misrepresent another person's identity or performance; (b) attempt to guess, brute-force, or otherwise circumvent another person's Exam Analytics password or Anonymous mode setting; (c) upload or enter content that is unlawful, defamatory, obscene, or infringes on the rights of others; (d) attempt to overload, disrupt, scrape at scale, or reverse-engineer the App's backend infrastructure beyond ordinary use; or (e) use the App for any purpose other than personal, non-commercial exam and study tracking.</p>
 
     <h2>6. Intellectual Property &amp; No Copying of Code</h2>
-    <p>All source code, markup, styling, visual design, feature logic, and underlying architecture of QTrack (collectively, the "Code") are the intellectual property of the developer and are protected accordingly. <strong>Copying, duplicating, cloning, redistributing, reverse-engineering, decompiling, publishing, or reusing any portion of the Code — whether in whole or in part, verbatim or modified, for commercial or non-commercial purposes — is strictly not permitted without prior written consent from the developer.</strong> This restriction applies regardless of the medium through which the Code is accessed, including but not limited to browser developer tools, saved page sources, screenshots of code, or any other method of extraction. Screenshots or descriptions of your own personal data displayed within the App (such as your own progress charts) are excluded from this restriction and may be shared freely, provided no underlying Code is exposed or reproduced in the process.</p>
+    <p>All source code, markup, styling, visual design, feature logic, and underlying architecture of Exponentra (collectively, the "Code") are the intellectual property of the developer and are protected accordingly. <strong>Copying, duplicating, cloning, redistributing, reverse-engineering, decompiling, publishing, or reusing any portion of the Code — whether in whole or in part, verbatim or modified, for commercial or non-commercial purposes — is strictly not permitted without prior written consent from the developer.</strong> This restriction applies regardless of the medium through which the Code is accessed, including but not limited to browser developer tools, saved page sources, screenshots of code, or any other method of extraction. Screenshots or descriptions of your own personal data displayed within the App (such as your own progress charts) are excluded from this restriction and may be shared freely, provided no underlying Code is exposed or reproduced in the process.</p>
 
     <h2>7. Data Accuracy &amp; No Guarantee</h2>
     <p>All statistics, percentages, progress calculations, percentile estimates, and rankings shown in the App (including the Syllabus Tracker's weighted progress formula and backlog overlay) are approximations generated from user-entered data and fixed internal weightings. They are provided for motivational and organisational purposes only and should not be treated as an authoritative or guaranteed prediction of your actual exam performance, rank, or readiness. The developer makes no representation as to the accuracy, completeness, or reliability of any calculation shown in the App.</p>
 
     <h2>8. Data Loss &amp; Backups</h2>
-    <p>While reasonable efforts are made to keep session data available and synced, QTrack does not guarantee that your data — including question logs, syllabus progress, focus-timer history, or exam records — will be preserved indefinitely, backed up, or recoverable in the event of technical failure, database migration, service discontinuation, or accidental deletion. You should not treat the App as your sole or permanent record of your study history.</p>
+    <p>While reasonable efforts are made to keep session data available and synced, Exponentra does not guarantee that your data — including question logs, syllabus progress, focus-timer history, or exam records — will be preserved indefinitely, backed up, or recoverable in the event of technical failure, database migration, service discontinuation, or accidental deletion. You should not treat the App as your sole or permanent record of your study history.</p>
 
     <h2>9. Irreversible Actions</h2>
     <p>Certain actions within the App are intentionally irreversible by design, including but not limited to increases to a chapter's logged Practice question count in the Syllabus Tracker, which can only be added to and never reduced, in order to maintain an honest, append-only record of practice volume. You should enter such numbers carefully, as the App will not permit you to undo an over-entry beyond correcting future entries going forward.</p>
 
     <h2>10. No Liability</h2>
-    <p>To the fullest extent permitted, the developer of QTrack shall not be liable for any direct, indirect, incidental, or consequential damages arising out of your use of, or inability to use, the App — including but not limited to loss of data, loss of study progress, missed revision due to a bug, or any decision made in reliance on the App's statistics or reminders. The App is provided "as is" and "as available," without warranties of any kind, express or implied.</p>
+    <p>To the fullest extent permitted, the developer of Exponentra shall not be liable for any direct, indirect, incidental, or consequential damages arising out of your use of, or inability to use, the App — including but not limited to loss of data, loss of study progress, missed revision due to a bug, or any decision made in reliance on the App's statistics or reminders. The App is provided "as is" and "as available," without warranties of any kind, express or implied.</p>
 
     <h2>11. Changes to the App and These Terms</h2>
     <p>Features, calculations, and these Terms may be changed, added, or removed at any time, with or without notice, as the App continues to be developed. Continued use of the App after any such change constitutes your acceptance of the updated Terms. Major changes are generally noted in the in-app Update Log.</p>
@@ -873,9 +888,9 @@
     <p>Access to the App or to a particular session may be withdrawn at the developer's discretion, including in cases of suspected abuse of the Acceptable Use section above, without prior notice.</p>
 
     <h2>13. Governing Spirit</h2>
-    <p>QTrack is a small, independently maintained tool built to help students stay accountable to each other. These Terms exist to set fair, clearly-stated expectations rather than to create a heavyweight legal relationship. If something in these Terms seems unclear or unfair to you, you're welcome to raise it via the Feedback option in the App.</p>
+    <p>Exponentra is a small, independently maintained tool built to help students stay accountable to each other. These Terms exist to set fair, clearly-stated expectations rather than to create a heavyweight legal relationship. If something in these Terms seems unclear or unfair to you, you're welcome to raise it via the Feedback option in the App.</p>
 
-    <p class="terms-footer-note">By continuing to use QTrack, you confirm that you have read, understood, and agree to these Terms &amp; Conditions in full.</p>
+    <p class="terms-footer-note">By continuing to use Exponentra, you confirm that you have read, understood, and agree to these Terms &amp; Conditions in full.</p>
   </div>
 </div>
 
@@ -922,7 +937,7 @@
   <div class="modal" style="max-width:400px">
     <div class="modal-drag"></div>
     <h2>Invite a friend</h2>
-    <p class="modal-hint">Send this to whoever you want studying with you — pasting the link (or just the code) into QTrack drops them straight into your session.</p>
+    <p class="modal-hint">Send this to whoever you want studying with you — pasting the link (or just the code) into Exponentra drops them straight into your session.</p>
     <div class="field-label">Invite message</div>
     <textarea id="shareInviteText" rows="4" readonly></textarea>
     <div class="modal-btns">
@@ -1223,6 +1238,7 @@
 <script src="/planner.js"></script>
 <script src="/dark.js"></script>
 <script src="/mocks.js"></script>
+<script src="/pwa.js"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

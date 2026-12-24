@@ -1,252 +1,108 @@
-# QTrack
+<p align="center"><img src="icon-512.png" width="120" alt="Exponentra icon"></p>
 
-QTrack is a collaborative study and productivity tracking application designed to help students monitor question practice, syllabus completion, study sessions, and examination performance from a single interface.
+<h1 align="center">Exponentra</h1>
+<p align="center"><b>Your mantra to success!</b></p>
+<p align="center">A free study companion for JEE and NEET aspirants. Track questions, plan your day, follow your syllabus, take mocks and analyse your results, in one place.<br>Works on phone, Windows and Linux. Installable as an app. Works offline.</p>
 
-The application combines daily progress tracking, analytics, syllabus management, study timing, shared sessions, and exam analysis.
-
-**Live Demo:** https://qtrack-alpha.vercel.app/
-
----
-
-## Features
-
-### Question Tracker
-
-Track daily question practice for multiple users and subjects.
-
-* Add and manage multiple users
-* Create and manage subjects
-* Log questions solved for each subject
-* Add entries for previous dates
-* Finalise a day's log to prevent further changes
-* View individual and combined progress
-
-### Progress Analytics
-
-Analyse question-solving activity over time.
-
-* Daily, weekly, and monthly charts
-* Individual progress comparison
-* Trend analysis
-* Historical activity tracking
-* Navigation through previous weeks and months
-
-### Calendar and History
-
-Review previous study activity and question logs.
-
-* Calendar view of recorded activity
-* Historical question logs
-* Study consistency tracking
-* Activity-based calendar display
-
-### Shared Study Sessions
-
-Collaborate with other users through shared sessions.
-
-* Create a study session
-* Generate and share a Session ID
-* Join existing sessions
-* Maintain session history
-* Automatically restore the previously used session
-
-### Leaderboard
-
-Compare progress between users within a shared session.
-
-* Compare question counts
-* View individual performance
-* Track overall contribution
-
-### Syllabus Tracker
-
-Track syllabus progress at the chapter level.
-
-* Organise chapters by subject
-* Group chapters by priority or unit
-* Track multiple completion stages
-* Mark chapters as:
-
-  * Theory completed
-  * PYQs completed
-  * Mastered
-  * Backlog
-* Search and filter chapters
-* View overall and subject-wise completion statistics
-
-### Study Tracker
-
-Track focused study sessions using built-in timing tools.
-
-* Stopwatch mode
-* Countdown timer
-* Visual timer interface
-* Study session tracking
-
-### Exam Analytics
-
-Record and analyse performance across multiple examinations.
-
-* Add and manage tests
-* Record test name and date
-* Record total and obtained marks
-* Record rank and total number of candidates
-* Automatic percentile calculation
-* Subject-wise score breakdown
-* Personal notes for each test
-* Paper difficulty analysis
-* Topic-wise performance analysis
-* Support for JEE Main and JEE Advanced test classification
-* Optional password protection for individual exam data
-
-### Customisation
-
-* Dark mode
-* Light mode
-* Custom user colours
-* Responsive desktop and mobile layouts
-
-### Data and Sessions
-
-QTrack supports persistent study sessions and shared progress tracking.
-
-* Session information is remembered
-* Data persists across sessions
-* Shared session functionality
-* Offline-friendly behaviour
+**Live site:** add your Vercel address here after you rename the project.
 
 ---
 
-## Technology
+## What you can do
 
-QTrack is currently built using:
+| Section | What it does |
+| --- | --- |
+| **Question Tracker** | Log questions per subject per day, set a daily goal and build a streak, see weekly and monthly charts, a calendar, and a deadline countdown. Tap a person's card or any graph to zoom in. |
+| **Planner** | Plan each day by chapter, task type and priority. Mark tasks not started, partly done or done, and move any task to tomorrow or a date you pick. |
+| **Syllabus Tracker** | Chapter-wise progress for JEE, NEET or your own list. Chapters are weighted by priority, with Backlog and Practice counters. |
+| **Revision Planner** | Every JEE chapter and topic with Revision 1, 2, 3, PYQ and Weak ticks, sortable by yield and effort. |
+| **Exam Analytics** | Save every mock with marks, rank and percentile. See progress, percentile trend, subject strength, chapter analytics and a percentile predictor. |
+| **Paper In-Depth Breakdown** | Upload a pdf2cbt result for a deep analysis of where marks were lost. |
+| **Mocks** | Download free mocks added by the developer and solve them in the pdf2cbt test interface. |
+| **Study Tracker** | Stopwatch, timer and Pomodoro (currently paused while bugs are fixed). |
+| **Sessions and Leaderboard** | Share a Session ID so friends see the same board live. Anonymous mode hides your numbers. An optional global leaderboard is off by default. |
 
-* HTML5
-* CSS3
-* Vanilla JavaScript
-
-The application is currently structured as a single-file web application, with the primary interface, styling, and application logic contained in `index.html`.
-
----
-
-## Getting Started
-
-### Clone the repository
-
-```bash
-git clone https://github.com/jubbu21anand-cmd/Qtrack.git
-```
-
-### Open the project directory
-
-```bash
-cd Qtrack
-```
-
-Open `index.html` in a modern web browser.
-
-For development, VS Code with a local development server such as Live Server can be used.
+Light and dark themes, each with its own design.
 
 ---
 
-## Project Structure
+## Install it as an app
+
+Exponentra is a Progressive Web App, so there is nothing to download from a store. Open the site, then:
+
+| Device | Steps |
+| --- | --- |
+| **Android (Chrome)** | Tap the ⋮ menu, then **Install app** (or **Add to Home screen**). |
+| **iPhone and iPad (Safari)** | Tap **Share**, then **Add to Home Screen**. |
+| **Windows (Chrome or Edge)** | Click the install icon at the right end of the address bar, or open the menu and choose **Install Exponentra**. |
+| **Linux and Mac (Chrome or Edge)** | Same as Windows. |
+
+You can also open **Settings** inside the app and tap **Install Exponentra as an app**.
+
+### Android APK from GitHub
+If an APK is attached to a [release](../../releases), download it on your phone, open it, and allow **Install unknown apps** when Android asks. The developer steps to make an APK are further down.
+
+---
+
+## Offline mode
+
+After you have opened Exponentra once with internet, it opens without any connection.
+
+- **Works offline:** Tracker, Planner, Syllabus, Revision Planner, Exam Analytics, Paper Breakdown (with an already-loaded paper), calendar, charts and zoom.
+- **Pauses offline:** live updates from friends in a session, the global leaderboard, joining a session, feedback and bug reports, the Mocks download and the pdf2cbt link.
+- **Your changes are safe:** anything you add offline is saved on your device and sent automatically, in order, when you are back online. A banner shows when you are offline.
+
+---
+
+## For the developer
+
+### Add a mock
+1. Name the file the way students should see it, for example `JEE_Main_Mock_3.zip`. Underscores become spaces.
+2. On GitHub open the `mocks` folder, then **Add file**, **Upload files**, drag the file in and **Commit changes**.
+3. Wait about a minute and check the **Mocks** page.
+
+Only people who can commit to this repository can add mocks. Keep your GitHub account protected with two-factor login.
+
+### Update the app
+Upload the changed files to the repository root with **Add file**, **Upload files**, then **Commit changes**. Vercel rebuilds automatically. When you ship an update, also change the version in `sw.js` (the line starting `const V =`) so phones fetch the new files.
+
+### Versioning pattern
+Major releases are `1.3.0`. Small updates are patches listed **under** their major release in the Update Log (`1.3.1`, `1.3.2`). Do not start a new top-level entry for a patch.
+
+### Build an Android APK (free)
+1. Go to [pwabuilder.com](https://www.pwabuilder.com) and enter your Exponentra site address.
+2. Wait for the checks, then choose **Package for stores**, then **Android**.
+3. Set a package ID such as `app.exponentra.twa`, then **Download**.
+4. Unzip it. The `.apk` file is the one to share. Keep the signing key file safe, because every future update needs it.
+5. On GitHub open **Releases**, **Draft a new release**, add a tag like `v1.3.2`, attach the `.apk`, and **Publish**.
+6. For a full-screen app with no address bar, PWABuilder also gives you an `assetlinks.json`. Put it in a `.well-known` folder at the root of the site.
+
+### Rename the site
+In Vercel open the project, then **Settings**, **General**, change the project name. Everyone has to paste their Session ID once on the new address. Their data is not lost because it lives online under the Session ID. If you also rename the GitHub repository, update the `API` address near the top of `mocks.js`.
+
+---
+
+## Project files
 
 ```text
-Qtrack/
-│
-├── index.html      # Main application
-└── README.md       # Project documentation
+index.html          main page and all pages' markup
+app.js              data, saving (instant and offline-safe), charts, sessions
+planner.js          Planner, week strip, light-mode pages
+dark.js, dark.css   dark theme and dark About page
+light.css           light theme
+style.css           shared styles
+exam.js, chapter-analytics.js, breakdown*.js, question-view.js   exams and paper analysis
+syllabus*.js, revision*.js, study.js, deadline.js, mocks.js      other sections
+pwa.js, sw.js, manifest.json    install and offline support
+chart.umd.js        chart library, stored locally so it works offline
+mocks/              mock files that students download
 ```
 
----
-
-## Live Demo
-
-The application is deployed at:
-
-https://qtrack-alpha.vercel.app/
-
----
-
-## Development
-
-QTrack is under active development. Recent development has expanded the project from a question-tracking application into a broader study management platform.
-
-Recent additions include:
-
-* Study Tracker
-* Syllabus Tracker
-* Exam Analytics
-* Historical session tracking
-* Backdated logging
-* Trend analysis
-* Session history
-* Improved chart visualisation
-* Mobile layout improvements
-* Light and dark themes
-* Shared study sessions
-
----
-
-## Planned Improvements
-
-Potential future improvements include:
-
-* [ ] User authentication and account management
-* [ ] More detailed analytics
-* [ ] Data export and backup options
-* [ ] Notifications and reminders
-* [ ] Improved cloud synchronisation
-* [ ] Additional exam analysis tools
-* [ ] Further mobile interface improvements
-* [ ] Modular project structure
-
----
-
-## Contributing
-
-Contributions, feature suggestions, and bug reports are welcome.
-
-1. Fork the repository.
-2. Create a new branch.
-
-```bash
-git checkout -b feature/my-feature
-```
-
-3. Make the required changes.
-4. Commit the changes.
-
-```bash
-git commit -m "Add my feature"
-```
-
-5. Push the branch.
-
-```bash
-git push origin feature/my-feature
-```
-
-6. Open a Pull Request.
-
----
-
-## Bug Reports
-
-Bugs and issues can be reported through the application's built-in feedback options or through the GitHub repository.
-
----
+## Technology
+Plain HTML, CSS and JavaScript, Firebase Realtime Database for sync, hosted on Vercel. No account or login is needed.
 
 ## Author
+Built by **Arnav Anand**, independently, with the help of AI tools.
 
-**Arnav Anand**
-
-GitHub: https://github.com/jubbu21anand-cmd
-
----
-
-## License
-
-This project currently does not include a license.
-
-A suitable open-source license may be added in a future release.
+## Licence
+No licence is included yet. All rights reserved by the author unless a licence is added.

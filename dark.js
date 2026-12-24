@@ -1,4 +1,4 @@
-/* QTrack 1.3.1 — dark mode About page (one scrolling story) */
+/* Exponentra 1.3.1 — dark mode About page (one scrolling story) */
 (() => {
 const $ = id => document.getElementById(id), dark = () => document.documentElement.dataset.theme === 'dark';
 const W = t => t.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
@@ -18,22 +18,22 @@ const steps = [
 ];
 const faq = [
  ['What is a Session ID?', 'A code that links devices to one shared board. Tap ⚡, copy your ID and send it. Your friend pastes it under Join. Your session is remembered next time.'],
- ['Does QTrack count questions automatically?', 'No. You enter your numbers yourself. That keeps it fast, private, and independent of whichever book or app you use.'],
+ ['Does Exponentra count questions automatically?', 'No. You enter your numbers yourself. That keeps it fast, private, and independent of whichever book or app you use.'],
  ['What does Anonymous mode hide?', 'Your counts, subject split and chart numbers disappear from every other device in the session. Only the device that switched it on can switch it off.'],
  ['Is the Exam Analytics lock real security?', 'It is a casual lock between friends, not bank-grade security. Do not store anything there that would harm you if seen.'],
  ['Who can see me on the Global Leaderboard?', 'Nobody, until you open Leaderboard, choose Global and turn sharing on. You can turn it off any time and your entries are removed.'],
- ['Is AI coming to QTrack?', 'It is on the roadmap as an opt-in layer that connects your questions, syllabus and exam results. Nothing is live yet and no data is sent anywhere for it.']
+ ['Is AI coming to Exponentra?', 'It is on the roadmap as an opt-in layer that connects your questions, syllabus and exam results. Nothing is live yet and no data is sent anywhere for it.']
 ];
 const wts = [['A', '3.0×'], ['Adv', '2.5×'], ['B', '2.0×'], ['C', '1.5×'], ['D', '1.0×']];
 
 $('aboutPage').insertAdjacentHTML('beforeend', `<div class="dk-about">
-<section class="dk-hero dk-r"><div class="dk-kick">Study companion for JEE and NEET</div><div class="dk-logo">Q<em>T</em>rack</div><h1>${W('Study with proof, not guesswork.')}</h1>
-<div class="dk-chips"><b>100% free</b><b>0 ads</b><b>No login</b><b>Works on any device</b></div><div class="dk-ver">Version 1.3.1 · Beta · qttrack.vercel.app</div><div class="dk-cue">Scroll</div></section>
+<section class="dk-hero dk-r"><div class="dk-kick">Study companion for JEE and NEET</div><div class="dk-logo"><em>Σ</em>xponentra</div><h1>${W('Your mantra to success!')}</h1><p class="dk-sub2">Study with proof, not guesswork.</p>
+<div class="dk-chips"><b>100% free</b><b>0 ads</b><b>No login</b><b>Works on any device</b></div><div class="dk-ver">Version 1.3.2 · Beta</div><div class="dk-cue">Scroll</div></section>
 
 <section class="dk-sec dk-r"><div class="dk-kick">What it is</div><h2>One calm place for your preparation.</h2>
-<p><b>QTrack</b> is a study tracking platform that helps you organise your work, monitor progress and keep everything in one place. It covers every subject and keeps your data connected across devices.</p>
+<p><b>Exponentra</b> is a study tracking platform that helps you organise your work, monitor progress and keep everything in one place. It covers every subject and keeps your data connected across devices.</p>
 <p>Log daily questions, plan your day, follow your syllabus, revise in rounds, and study together with friends. Save your mock tests and let the analytics show whether your work is turning into marks, without scattered notes or apps that mainly increase screen time.</p>
-<p>QTrack is independently built with the help of modern AI tools. It is still in beta and will leave beta at version 1.5.0, so expect frequent updates and the odd rough edge. Please report anything odd with the Report Bug button at the bottom of the page.</p></section>
+<p>Exponentra is independently built with the help of modern AI tools. It is still in beta and will leave beta at version 1.5.0, so expect frequent updates and the odd rough edge. Please report anything odd with the Report Bug button at the bottom of the page.</p></section>
 
 <section class="dk-sec"><div class="dk-r"><div class="dk-kick">How to use</div><h2>Eleven steps, in the order that makes sense.</h2></div>
 <div class="dk-tl" id="dkTl">${steps.map((s, i) => `<article class="dk-step dk-r"><i>${i + 1}</i><h3>${s[0]}</h3><p>${s[1]}</p></article>`).join('')}</div></section>

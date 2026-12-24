@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
-   QTrack 0.5.0 — app.js
+   Exponentra 0.5.0 — app.js
    Architecture: Firebase REST, write-then-read, no polling conflicts
 ═══════════════════════════════════════════════════════════════ */
 
 const FB = 'https://qtrack-d4724-default-rtdb.firebaseio.com';
-const VERSION = '1.3.0';
+const VERSION = '1.3.2';
 
 /* ── State ── */
 let sessionId = '';
@@ -44,18 +44,49 @@ function setLocal(path, data) {
     for (let i = trail.length - 1; i > 0; i--) { if (Object.keys(trail[i]).length) break; delete trail[i - 1][k[i - 1]]; }   // like Firebase, drop empty parents
   } else o[last] = JSON.parse(JSON.stringify(data));
 }
-function queueNet(fn) {
+/* Offline outbox: when there is no internet, changes stay on this device and are sent, in order, once you are back online. */
+const OB_KEY = 'qt_outbox';
+const getOb = () => { try { return JSON.parse(localStorage.getItem(OB_KEY) || '[]'); } catch (e) { return []; } };
+const setOb = l => { try { localStorage.setItem(OB_KEY, JSON.stringify(l)); } catch (e) {} };
+const isNetErr = e => !navigator.onLine || e instanceof TypeError;
+let netOffline = false, flushing = false;
+async function sendOp(op) {
+  const url = `${FB}/sessions/${op.sid}${op.p}.json`;
+  const r = op.m === 'PUT' ? await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(op.d) }) : await fetch(url, { method: 'DELETE' });
+  if (!r.ok) throw new Error(op.m + ' ' + op.p + ' → ' + r.status);
+}
+async function flushOutbox() {
+  if (flushing || !navigator.onLine) return false;
+  const l = getOb(); if (!l.length) return true;
+  flushing = true; setSyncStatus('saving');
+  try {
+    while (l.length) { await sendOp(l[0]); l.shift(); setOb(l); }
+    await bumpMeta(); setSyncStatus('ok'); return true;
+  } catch (e) { setSyncStatus(navigator.onLine ? 'error' : 'offline'); return false; }
+  finally { flushing = false; }
+}
+async function syncNow() {   // back online: send saved changes, then pull everyone else's
+  if (await flushOutbox()) { try { applyRemote(await fbGet('')); setSyncStatus('ok'); showToast('Back online: changes synced'); } catch (e) {} }
+}
+window.addEventListener('online', syncNow);
+window.addEventListener('offline', () => setSyncStatus('offline'));
+
+function queueNet(fn, op) {
+  if (getOb().length) { const l = getOb(); l.push({ ...op, sid: sessionId }); setOb(l); setSyncStatus('offline'); flushOutbox(); return; }   // keep the order: older saved changes go first
   pendingNet++; setSyncStatus('saving');
   const p = netQ.then(fn);
   netQ = p.catch(() => {});
-  p.catch(e => { console.error('Save failed:', e); netFailed = true; })
-   .then(async () => {
+  p.catch(e => {
+    if (isNetErr(e)) { const l = getOb(); l.push({ ...op, sid: sessionId }); setOb(l); netOffline = true; }
+    else { console.error('Save failed:', e); netFailed = true; }
+  }).then(async () => {
      if (--pendingNet) return;
      if (netFailed) {
-       netFailed = false; setSyncStatus('error'); showToast('Could not save — check your internet');
-       try { applyRemote(await fbGet('')); } catch (e) {}
+       netFailed = false; setSyncStatus('error'); showToast('Could not save — please try again');
+       if (!getOb().length) { try { applyRemote(await fbGet('')); } catch (e) {} }
        return;
      }
+     if (netOffline) { netOffline = false; setSyncStatus('offline'); showToast('Offline: saved on this device, will sync later'); return; }
      try { await bumpMeta(); setSyncStatus('ok'); } catch (e) { setSyncStatus('error'); }
    });
 }
@@ -65,11 +96,11 @@ async function rawPut(path, data) {
   return r.json();
 }
 async function fbPut(path, data) {
-  if (optimistic) { setLocal(path, data); queueNet(() => rawPut(path, data)); return data; }
+  if (optimistic) { setLocal(path, data); queueNet(() => rawPut(path, data), { m: 'PUT', p: path, d: data }); return data; }
   return rawPut(path, data);
 }
 async function fbDelete(path) {
-  if (optimistic) { setLocal(path, null); queueNet(() => fetch(dbUrl(path), { method: 'DELETE' }).then(r => { if (!r.ok) throw new Error('DELETE ' + path); })); return; }
+  if (optimistic) { setLocal(path, null); queueNet(() => fetch(dbUrl(path), { method: 'DELETE' }).then(r => { if (!r.ok) throw new Error('DELETE ' + path); }), { m: 'DELETE', p: path }); return; }
   await fetch(dbUrl(path), { method: 'DELETE' });
 }
 
@@ -90,7 +121,7 @@ async function doWrite(writeFn) {
   } catch (e) {
     console.error('Write failed:', e);
     optimistic = false; setSyncStatus('error');
-    try { applyRemote(await fbGet('')); } catch (e2) {}
+    if (!getOb().length) { try { applyRemote(await fbGet('')); } catch (e2) {} }
     return false;
   }
   optimistic = false;
@@ -220,12 +251,12 @@ function buildShareInviteLink() {
 }
 function shareSessionInvite() {
   const link = buildShareInviteLink();
-  const msg = `Hey! Join my QTrack study lobby so we can track questions together 📚\n\nLink: ${link}\nOr just enter this code in QTrack: ${fmtSid(sessionId)}`;
+  const msg = `Hey! Join my Exponentra study lobby so we can track questions together 📚\n\nLink: ${link}\nOr just enter this code in Exponentra: ${fmtSid(sessionId)}`;
   document.getElementById('shareInviteText').value = msg;
   closeModal('sessionModal');
   openModal('shareInviteModal');
   if (navigator.share) {
-    navigator.share({ title: 'Join my QTrack session', text: msg, url: link }).catch(() => {});
+    navigator.share({ title: 'Join my Exponentra session', text: msg, url: link }).catch(() => {});
   }
 }
 function copyShareInvite() {
@@ -269,14 +300,15 @@ async function joinSession() {
 async function loadRemote() {
   setSyncStatus('loading');
   try {
+    if (getOb().length) { if (navigator.onLine) await flushOutbox(); if (getOb().length) throw new Error('changes still waiting to sync'); }
     const remote = await fbGet('');
     applyRemote(remote);
     setSyncStatus('ok');
   } catch (e) {
-    // Offline — use local cache
+    // Offline: use the copy saved on this device
     loadLocal();
     renderAll();
-    setSyncStatus('error');
+    setSyncStatus(navigator.onLine ? 'error' : 'offline');
   }
 }
 
@@ -289,7 +321,9 @@ function stopPoll() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
 }
 async function poll() {
-  if (isWriting || pendingNet) return;
+  if (isWriting || pendingNet || flushing) return;
+  if (!navigator.onLine) { setSyncStatus('offline'); return; }
+  if (getOb().length) { syncNow(); return; }
   const gen = writeGen;
   try {
     const meta = await fbGet('/meta');
@@ -1348,8 +1382,8 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function setSyncStatus(state) {
   const dot = document.getElementById('syncDot');
   const lbl = document.getElementById('syncLabel');
-  const c = { ok: '#4ecba4', saving: '#5b8dee', loading: '#5b8dee', error: '#e8724a' };
-  const l = { ok: 'Synced', saving: 'Saving…', loading: 'Loading…', error: 'Offline' };
+  const c = { ok: '#4ecba4', saving: '#5b8dee', loading: '#5b8dee', error: '#e8724a', offline: '#d4a24c' };
+  const l = { ok: 'Synced', saving: 'Saving…', loading: 'Loading…', error: 'Sync error', offline: 'Offline' };
   if (dot) dot.style.background = c[state] || '#888';
   if (lbl) lbl.textContent = l[state] || '';
 }
@@ -1420,7 +1454,7 @@ function showPage(pageId, navId) {
   document.getElementById(pageId).classList.add('active');
   document.getElementById(navId).classList.add('active');
   closeSidebar();
-  const rt = ROUTES[pageId]; if (rt) { document.title = rt[2] + ' · QTrack'; if (!routing) pushRoute(pageId); }
+  const rt = ROUTES[pageId]; if (rt) { document.title = rt[2] + ' · Exponentra'; if (!routing) pushRoute(pageId); }
   // Leaving Exam Analytics always re-locks: any auth for this viewing session is dropped the
   // instant you navigate away, so coming back (even to the same person) demands the password again.
   if (pageId !== 'examPage') { examAuthedUid = null; examAuthedCompareUid = null; }
