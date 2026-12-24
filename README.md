@@ -96,6 +96,7 @@ syllabus*.js, revision*.js, study.js, deadline.js, mocks.js      other sections
 pwa.js, sw.js, manifest.json    install and offline support
 chart.umd.js        chart library, stored locally so it works offline
 mocks/              mock files that students download
+LICENSE             license and third-party notices
 ```
 
 ## Technology
@@ -105,4 +106,4 @@ Plain HTML, CSS and JavaScript, Firebase Realtime Database for sync, hosted on V
 Built by **Arnav Anand**, independently, with the help of AI tools.
 
 ## Licence
-No licence is included yet. All rights reserved by the author unless a licence is added.
+Copyright (c) 2026 Arnav Anand. All rights reserved. Exponentra is viewable but not open source: you may use the website for your own studying, but copying, reusing or redistributing the code, name or logo needs written permission. See [LICENSE](LICENSE) for the full terms and third-party notices.

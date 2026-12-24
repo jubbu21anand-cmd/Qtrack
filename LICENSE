@@ -1,0 +1,69 @@
+Exponentra License (All Rights Reserved)
+Copyright (c) 2026 Arnav Anand. All rights reserved.
+
+1. OWNERSHIP
+   Exponentra (the "Software"), including its source code, design, logo, name and
+   tagline, is the property of Arnav Anand (the "Author"). The Software is made
+   publicly visible, but it is not open source.
+
+2. WHAT YOU MAY DO
+   a. Use the hosted Exponentra website and apps for your own personal,
+      non-commercial studying.
+   b. Read the source code in this repository to learn from it.
+
+3. WHAT YOU MAY NOT DO without the Author's prior written permission
+   a. Copy, fork for reuse, modify, or create derivative works of the Software.
+   b. Host, publish, sell, rent, or distribute the Software or any part of it,
+      including under a different name.
+   c. Use the Exponentra name, logo, icon or tagline.
+   d. Remove or change this notice.
+   e. Use the Software for any commercial purpose.
+   (GitHub's own features, such as viewing and forking inside GitHub, are
+   permitted only as far as GitHub's Terms of Service require.)
+
+4. MOCK TESTS AND STUDY CONTENT
+   Files in the "mocks" folder, and any question papers they contain, may belong
+   to third parties. They are not covered by this license and remain the property
+   of their owners.
+
+5. THIRD-PARTY COMPONENTS
+   The Software includes or uses the following, each under its own license:
+   - Chart.js 4.4.1 (file chart.umd.js), MIT License, shown below.
+   - Google Fonts (Sora, Manrope, DM Mono, Syne and others), SIL Open Font
+     License, loaded from Google's servers.
+   - pdf2cbt (https://pdf2cbt.vercel.app/) by TheMoonVyy is a separate tool that
+     Exponentra only links to. It is not part of the Software.
+
+6. NO WARRANTY
+   The Software is provided "as is", without warranty of any kind. The Author is
+   not liable for any loss, including lost data or study progress, arising from
+   its use. Statistics and percentile estimates are approximations and are not
+   predictions of any exam result.
+
+7. TERMINATION
+   Any breach of this license ends your permission to use the Software.
+
+8. PERMISSION REQUESTS
+   To ask for permission, contact the Author through the GitHub profile
+   https://github.com/jubbu21anand-cmd
+
+-------------------------------------------------------------------------------
+Chart.js - MIT License
+Copyright (c) 2014-2024 Chart.js Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
