@@ -28,7 +28,7 @@ const wts = [['A', '3.0×'], ['Adv', '2.5×'], ['B', '2.0×'], ['C', '1.5×'], [
 
 $('aboutPage').insertAdjacentHTML('beforeend', `<div class="dk-about">
 <section class="dk-hero dk-r"><div class="dk-kick">Study companion for JEE and NEET</div><div class="dk-logo"><em>Σ</em>xponentra</div><h1>${W('Your mantra to success!')}</h1><p class="dk-sub2">Study with proof, not guesswork.</p>
-<div class="dk-chips"><b>100% free</b><b>0 ads</b><b>No login</b><b>Works on any device</b></div><div class="dk-ver">Version 1.3.2 · Beta</div><div class="dk-cue">Scroll</div></section>
+<div class="dk-ver">Version 1.4.1 · Beta</div><div class="dk-cue">Scroll</div></section>
 
 <section class="dk-sec dk-r"><div class="dk-kick">What it is</div><h2>One calm place for your preparation.</h2>
 <p><b>Exponentra</b> is a study tracking platform that helps you organise your work, monitor progress and keep everything in one place. It covers every subject and keeps your data connected across devices.</p>

@@ -9,7 +9,7 @@ let S = blank(), SAVED = null, charts = [], POS = 4, TA = 60, armed = false, SV 
 try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.qs && j.qs.length && !j.sample) SAVED = j; } catch (e) {}
 const save = () => { try { if (S.qs.length && !S.sample) localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };   // the demo is never stored
 
-/* ── tolerant reader: pdf2cbt export (JSON) or pasted CSV ── */
+/* ── tolerant reader: test result file (JSON) or pasted CSV ── */
 const nk = k => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
 const K = { id: ['questionid', 'qid', 'qno', 'questionno', 'questionnumber', 'id', 'no'], sec: ['section', 'sectionname', 'subject'],
   st: ['qstatus', 'status', 'questionstatus'], ya: ['youranswer', 'useranswer', 'selected', 'response', 'given', 'chosen', 'markedanswer', 'answergiven'],
@@ -57,7 +57,7 @@ function toQs(arr) {
       mk: isNaN(m) ? 0 : m, mx, t: secs(pick(o, K.tm)), ya: pickAny(o, K.ya) };
   });
 }
-/* exact reader for the real pdf2cbt export (testOutputDatas → testResultData → subject → section → question) */
+/* exact reader for the real test result file (testOutputDatas → testResultData → subject → section → question) */
 function pdf2cbt(root) {
   const t = root && root.testOutputDatas && root.testOutputDatas[0]; if (!t || !t.testResultData) return null;
   const rows = [];
@@ -187,7 +187,7 @@ function insights(sub, chap) {
 /* ── help (the “?” buttons) ── */
 const HELP = {
   pot: `<b>Potential score</b><br>Take your wrong answers. A wrong answer cost you its negative mark <i>and</i> the full marks you would have got by being right. This chart shows your total if 15%, 30%, 50% or all of them had been right. The faint wide bar behind is the potential score; the dark bar in front is your real score, so the gap is your gain. It is a what-if, not a promise — it only counts questions you actually attempted.`,
-  load: `<b>How to bring your paper in</b><ol><li>Open pdf2cbt and go to <b>Test Results → My Tests</b> (left menu).</li><li>Tap your test, then tap <b>Export</b>. A small <code>.json</code> file downloads.</li><li>Come back here and tap <b>Upload pdf2cbt export</b>, then pick that file. <i>Or</i> open the file, select everything, copy it, paste it in the box and tap <b>Analyse pasted data</b>.</li></ol>No pdf2cbt? Paste one line per question: <code>1, Physics, C, 85</code> = question, subject, result (C right / W wrong / U skipped), seconds spent.<br>If it says it can’t read your file, send its first 30 lines to the developer.<br><br><b>Paper difficulty:</b> rate how hard the paper felt compared with a real JEE Main. It changes the <i>Predictive</i> percentile (not the <i>Estimated</i> band).<br><br><b>Tip:</b> the demo is never saved. Close it any time with <b>Close demo</b>.`,
+  load: `<b>How to bring your paper in</b><ol><li>Open the test interface and go to <b>Test Results → My Tests</b> (left menu).</li><li>Tap your test, then tap <b>Export</b>. A small <code>.json</code> file downloads.</li><li>Come back here and tap <b>Upload test result file</b>, then pick that file. <i>Or</i> open the file, select everything, copy it, paste it in the box and tap <b>Analyse pasted data</b>.</li></ol>No pdf2cbt? Paste one line per question: <code>1, Physics, C, 85</code> = question, subject, result (C right / W wrong / U skipped), seconds spent.<br>If it says it can’t read your file, send its first 30 lines to the developer.<br><br><b>Paper difficulty:</b> rate how hard the paper felt compared with a real JEE Main. It changes the <i>Predictive</i> percentile (not the <i>Estimated</i> band).<br><br><b>Tip:</b> the demo is never saved. Close it any time with <b>Close demo</b>.`,
   tag: `<b>Let ChatGPT sort the questions for you (no manual tagging)</b><ol><li>Tap <b>Copy prompt</b> (the glowing button).</li><li>Open ChatGPT, attach your question paper (PDF or screenshots) and paste the prompt. Send.</li><li>ChatGPT replies with one line per question, like <code>Physics | Kinematics | Projectile motion</code>.</li><li>Copy its reply, paste it in the box here and tap <b>Apply chapters</b>.</li></ol>Extra words from ChatGPT are fine — lines in the wrong format are ignored. If the line counts don’t match, tell ChatGPT: “give exactly one line per question”. If it struggles with the whole paper, do one subject at a time and paste the replies together.<br><br><b>If ChatGPT makes a mistake</b> (a wrong chapter name, a missing line, an unreadable question), Exponentra points out exactly which questions are affected and gives a short <b>fix prompt</b>. Copy it, send it to ChatGPT, paste the short reply into the same box and tap Apply again — only those questions change.`,
   key: `<b>Only needed if your export has no correct answers.</b> pdf2cbt marks a test only when you give it an answer key, and its key tool is built for typing answers in by hand — so instead Exponentra takes the key itself.<ol><li>Tap <b>Copy answer-key prompt</b>.</li><li>Give ChatGPT the prompt plus your answer-key PDF (or the solved paper).</li><li>Paste its reply below and tap <b>Apply answer key</b>. Exponentra compares it with the options you chose and re-marks the paper (+4 right, −1 wrong for options; no penalty for numericals).</li></ol>This works only if your export contains the answers <i>you selected</i> (check after applying — it will tell you). Like the chapter tags, if ChatGPT gives a line that isn’t a valid answer or skips questions, Exponentra lists them and gives a copyable fix prompt.`,
   pred: `One best-guess percentile for your marks, assuming the difficulty you picked. It looks at how your marks would have ranked in past shifts of that difficulty (2021–2026) and shows the middle half of them. Below it you can see what the same marks would give on easy, moderate and tough papers.`,
@@ -490,7 +490,7 @@ function keyPanel() {
 function loadCard() {
   const clr = S.sample ? 'Close demo' : armed ? 'Tap again to clear' : 'Clear';
   return `<div class="bd-card"><div class="bd-h">1 · Load your paper ${hq('load')}</div>${hp('load')}
-  <div class="bd-row"><label class="bd-btn bd-primary">Upload pdf2cbt export<input type="file" accept=".json,.csv,.txt" hidden onchange="bdFile(this)"></label><button class="bd-btn" onclick="bdSample()">Load sample</button>${S.qs.length ? `<button class="bd-btn ${armed ? 'bd-armed' : ''}" onclick="bdReset()">${clr}</button>` : ''}</div>
+  <div class="bd-row"><label class="bd-btn bd-primary">Upload test result file<input type="file" accept=".json,.csv,.txt" hidden onchange="bdFile(this)"></label><button class="bd-btn" onclick="bdSample()">Load sample</button>${S.qs.length ? `<button class="bd-btn ${armed ? 'bd-armed' : ''}" onclick="bdReset()">${clr}</button>` : ''}</div>
   <textarea id="bdPaste" class="bd-ta" placeholder="…or paste the export JSON here, or CSV lines:  question, section, result (C/W/U), seconds"></textarea>
   <div class="bd-row"><button class="bd-btn" onclick="bdPasteGo()">Analyse pasted data</button></div>
   <div class="bd-h" style="margin-top:.9rem">Paper difficulty (your rating)</div>

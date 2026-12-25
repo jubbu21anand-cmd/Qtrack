@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Exponentra</title>
-<meta name="google-site-verification" content="4kPMR-0GmBLfg8tmOQ8WepckSxdhrQ8X12t2dJhGkHQ" />
 <meta name="description" content="Exponentra: your mantra to success! Track questions, plan your day, follow your syllabus and analyse your mocks.">
 <meta name="theme-color" content="#11100e">
 <link rel="manifest" href="/manifest.json">
@@ -29,7 +28,7 @@
     <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
-    <div class="logo"><img class="logo-ic" src="/icon.svg" alt="" width="34" height="34">Exponentra <span class="beta-tag">beta</span> <sub>1.3.2</sub></div>
+    <div class="logo"><img class="logo-ic" src="/icon.svg" alt="" width="34" height="34">Exponentra <span class="beta-tag">beta</span> <sub>1.4.1</sub></div>
   </div>
   <div class="header-right">
     <div class="sync-wrap"><span id="syncDot"></span><span id="syncLabel">—</span></div>
@@ -73,7 +72,7 @@
     <button class="nav-item" onclick="openModal('customiseModal');closeSidebar()">Customise</button>
     <button class="nav-item" onclick="openModal('sessionModal');closeSidebar()">Session</button>
   </div>
-  <div class="sidebar-foot">Exponentra <span id="sidebarVersionTag">1.3.2</span> · Beta</div>
+  <div class="sidebar-foot">Exponentra <span id="sidebarVersionTag">1.4.1</span> · Beta</div>
 </nav>
 
 <!-- ═══ PAGES ════════════════════════════════════════════════ -->
@@ -325,7 +324,7 @@
       <div class="exam-section">
         <div class="exam-section-title">Time analysis <span class="exam-sub-note">minutes spent per test</span></div>
         <div class="chart-wrap" style="height:210px;">
-          <div class="no-data-msg ex-no-data" id="examTimeNoData"><strong>No time data yet</strong>Tests saved from Paper In-Depth Breakdown with a pdf2cbt export show their time here. Manually entered tests stay blank.</div>
+          <div class="no-data-msg ex-no-data" id="examTimeNoData"><strong>No time data yet</strong>Tests saved from Paper In-Depth Breakdown with a test result file show their time here. Manually entered tests stay blank.</div>
           <canvas id="examTimeChart" style="display:none"></canvas>
         </div>
       </div>
@@ -363,7 +362,7 @@
 <div class="page" id="aboutPage">
   <div class="about-wrap">
     <div class="about-h1">Exponentra</div>
-    <div class="about-version">Version 1.3.2 · Beta</div>
+    <div class="about-version">Version 1.4.1 · Beta</div>
 
     <div class="about-subtabs">
       <button class="about-subtab-btn active" id="aboutSubtab_general" onclick="setAboutSubtab('general')">General</button>
@@ -454,7 +453,7 @@
 
 <!-- CHANGELOG --------------------------------------------------- -->
 <div class="page" id="changelogPage">
-  <div class="changelog-wrap">
+  <div class="changelog-wrap"><div class="cl-version"><div><span class="cl-ver-num">1.4.1</span></div><ul class="cl-items"><li>Exam Portal: test maker, answer key, test screen and results inside Exponentra</li><li>One AI prompt for answer key, chapter tags, difficulty and the new Ideal Timeframe in Paper Breakdown</li><li>Exam Portal pages are saved for offline use after they download</li><li>Less third-party branding and fewer repeated claims</li></ul></div>
 <div class="cl-version"><div><span class="cl-ver-num">1.3.0</span></div><ul class="cl-items"><li>New: Planner with subjects, task types, question targets, priorities, spaced revision, carried-over tasks and exam countdown</li><li>New: redesigned light mode with a top-centre menu</li></ul><div class="cl-patch"><span class="cl-patch-num">1.3.1</span><ul class="cl-items"><li>New: redesigned About page, zoomable graphs and calendar, personal insights, goal streaks and a better planner with a chapter picker</li><li>New: redesigned dark mode with new fonts and calmer colours, a greeting and week strip, a Today's plan preview and a larger logo</li><li>New: in dark mode the deadline is now a square card showing the exam name, time left and a journey-completed bar</li><li>New: zoom previews, the calendar deadline marker and goal streaks now work in dark mode too</li><li>New: dark mode About page, one scrolling story covering what Exponentra is, how to use it and how progress is counted. It replaces the General and Syllabus tabs</li><li>New: Planner tasks use small progress icons (not started, partly done, done) and can be moved to tomorrow or any date you pick, from the Planner or the Today's plan preview</li><li>New: Mocks page. Download free mock tests added by the developer, with a link and step-by-step guide for taking them in pdf2cbt</li><li>Changed: faster saving. Adding questions, plans and other changes now show up instantly and sync in the background instead of making you wait 1 to 2 seconds</li><li>Changed: patch versions such as 1.3.1 now sit under their main version in this log</li></ul></div><div class="cl-patch"><span class="cl-patch-num">1.3.2</span><ul class="cl-items">
 <li>Changed: QTrack is now Exponentra, with a new name, logo and app icon. The tagline, "Your mantra to success!", is on the About page</li>
 <li>New: install Exponentra as an app on Android, iPhone, Windows and Linux with its own icon. Open Settings and tap Install</li>
@@ -486,7 +485,7 @@
       <div class="cl-patch">
         <span class="cl-patch-num">1.2.3</span>
         <ul class="cl-items">
-          <li>Fixed: Paper In-Depth Breakdown misread real pdf2cbt exports (only part of the paper loaded and every answered question counted as wrong, giving wrong marks). It now reads the file exactly as pdf2cbt writes it — all questions, marks, right/wrong/skipped, time per question — and checks its total against pdf2cbt's own total. The test name is also pre-filled when saving to Exam Analytics</li>
+          <li>Fixed: Paper In-Depth Breakdown misread real test result files (only part of the paper loaded and every answered question counted as wrong, giving wrong marks). It now reads the file exactly as pdf2cbt writes it — all questions, marks, right/wrong/skipped, time per question — and checks its total against pdf2cbt's own total. The test name is also pre-filled when saving to Exam Analytics</li>
         </ul>
       </div>
       <div class="cl-patch">
@@ -553,7 +552,7 @@
     <div class="cl-version">
       <div><span class="cl-ver-num">1.0.0</span></div>
       <ul class="cl-items">
-        <li>New: Paper In-Depth Breakdown — upload a pdf2cbt result export and get a full analysis of a mock paper: score, accuracy, negative marks, time spent, plus subject-wise and chapter-wise tables and charts</li>
+        <li>New: Paper In-Depth Breakdown — upload a test result export and get a full analysis of a mock paper: score, accuracy, negative marks, time spent, plus subject-wise and chapter-wise tables and charts</li>
         <li>New: built-in JEE chapter and topic database — papers are sorted into chapters and topics without any AI running inside Exponentra, so there are no usage limits</li>
         <li>New: one-tap ChatGPT prompt — copy the prompt, give it to ChatGPT with your question paper, paste its reply back, and every question is tagged to its chapter and topic automatically</li>
         <li>New: Predictive percentile and Estimated percentile (a most-likely ±3–4 band) based on your Easy / Moderate / Tough rating of the paper</li>
@@ -835,7 +834,7 @@
 <footer>
   <span>Made by Arnav Anand</span>
   <span style="color:var(--muted2)">·</span>
-  <span>Exponentra 1.3.2</span>
+  <span>Exponentra 1.4.1</span>
   <span style="color:var(--muted2)">·</span>
   <button class="footer-feedback" onclick="openModal('feedbackModal')">Feedback</button>
   <button class="footer-feedback" onclick="openModal('bugModal')">Report Bug</button>
@@ -848,7 +847,7 @@
   <div class="terms-page-inner">
     <button class="terms-back-btn" onclick="closeTermsPage()">← Back to Exponentra</button>
     <h1>Terms &amp; Conditions</h1>
-    <p class="terms-updated">Last updated with Exponentra v1.3.2</p>
+    <p class="terms-updated">Last updated with Exponentra v1.4.1</p>
 
     <p>These Terms &amp; Conditions ("Terms") govern your access to and use of Exponentra (the "App"), a shared, informal question- and progress-tracking tool built and maintained independently. By opening, browsing, or using the App in any way, you agree to be bound by these Terms in full. If you do not agree with any part of these Terms, you should stop using the App immediately.</p>
 
@@ -891,7 +890,7 @@
     <h2>13. Governing Spirit</h2>
     <p>Exponentra is a small, independently maintained tool built to help students stay accountable to each other. These Terms exist to set fair, clearly-stated expectations rather than to create a heavyweight legal relationship. If something in these Terms seems unclear or unfair to you, you're welcome to raise it via the Feedback option in the App.</p>
 
-    <p class="terms-footer-note">By continuing to use Exponentra, you confirm that you have read, understood, and agree to these Terms &amp; Conditions in full.</p>
+    <h2>14. Third-party software and AI estimates</h2><p>The Exam Portal (the /portal folder) is a modified version of pdf2cbt by TheMoonVyy (<a href="https://github.com/TheMoonVyy/pdf2cbt">github.com/TheMoonVyy/pdf2cbt</a>, <a href="https://pdf2cbt.vercel.app">pdf2cbt.vercel.app</a>), licensed under <a href="/portal/LICENSE">AGPL-3.0</a>. <a href="/portal/source.zip">Download its source code</a>. Section 6 does not restrict your rights to that folder under AGPL-3.0. Charts use Chart.js (MIT).</p><p>AI-generated answer keys, tags, difficulty ratings and Ideal Timeframes are estimates and may be wrong. Check them against an official key.</p><p class="terms-footer-note">By continuing to use Exponentra, you confirm that you have read, understood, and agree to these Terms &amp; Conditions in full.</p>
   </div>
 </div>
 
@@ -1241,6 +1240,7 @@
 <script src="/mocks.js"></script>
 <script src="/pwa.js"></script>
 <script src="/exam-portal.js"></script>
+<script src="/analysis.js"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
