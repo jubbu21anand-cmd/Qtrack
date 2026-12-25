@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/portal/:path*", "destination": "/portal/200.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
