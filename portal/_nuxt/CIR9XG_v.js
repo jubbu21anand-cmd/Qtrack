@@ -1,0 +1,1 @@
+import{ai as t}from"./DU3g0rEl.js";let e=null;const c=(s,i="",o=void 0,n=!0)=>{if(n&&console.error(s,i),e??=t().$toast,o!==null&&(o??={duration:15e3},!o.description))if(i instanceof Error){const r=i.toString();r&&(o.description=r)}else i&&typeof i=="string"&&(o.description=i);o&&Object.keys(o).length>0?e.error(s,o):e.error(s)};export{c as u};

@@ -1,0 +1,1 @@
+const c=(e,n)=>{const t=new Date(n),a=String(t.getDate()).padStart(2,"0"),s=String(t.getHours()).padStart(2,"0"),r=String(t.getMinutes()).padStart(2,"0"),o=String(t.getSeconds()).padStart(2,"0");return`${e}_${a}_${s}-${r}-${o}.zip`};export{c as u};

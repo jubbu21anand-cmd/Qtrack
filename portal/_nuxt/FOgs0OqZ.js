@@ -1,0 +1,1 @@
+const a=s=>{const e=Date.now()-s,o=Math.floor(e/1e3);if(o<=0)return"just now";if(o<60)return`${o} second${o!==1?"s":""} ago`;const t=Math.floor(o/60);if(t<60)return`${t} minute${t!==1?"s":""} ago`;const n=Math.floor(t/60);if(n<24)return`${n} hour${n!==1?"s":""} ago`;const r=Math.floor(n/24);return`${r} day${r!==1?"s":""} ago`};export{a as _};

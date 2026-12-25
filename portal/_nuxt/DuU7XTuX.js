@@ -1,0 +1,1 @@
+const m=(r,n="hh:mm:ss",s=!1)=>{if(s&&(r=Math.round(r)),n==="mmm:ss"){if(r<=0)return"0:00";const t=Math.floor(r/60),i=r%60;return`${t}:${i.toString().padStart(2,"0")}`}else{if(r<=0)return"00:00:00";const t=Math.floor(r/3600),i=Math.floor(r/60)%60,u=r%60;return`${t.toString().padStart(2,"0")}:${i.toString().padStart(2,"0")}:${u.toString().padStart(2,"0")}`}};export{m as _};

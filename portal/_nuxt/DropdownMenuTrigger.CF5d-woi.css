@@ -1,0 +1,1 @@
+label[data-slot=float-label][data-required=true] span:after{content:"*";color:var(--color-red-500)}

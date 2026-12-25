@@ -1,0 +1,1 @@
+async function i(a,t="SHA-256"){let r;a instanceof File?r=await a.arrayBuffer():r=a;const e=await crypto.subtle.digest(t,r);return Array.from(new Uint8Array(e)).map(s=>s.toString(16).padStart(2,"0")).join("")}export{i as u};
