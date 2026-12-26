@@ -79,7 +79,7 @@ function ingest(text) {
   const qs = direct ? direct.qs : (arr && arr.length >= 3 ? toQs(arr) : []);
   if (!qs.length) { S.err = 'Could not find question rows. Paste the first ~30 lines of the file to Claude so the reader can be adjusted.'; return render(); }
   const hit = direct ? [] : Object.keys(K).filter(k => pick(arr[0], K[k]) !== undefined);
-  Object.assign(S, { qs, tags: {}, topics: {}, tagMsg: '', keyMsg: '', fixTag: null, fixKey: null, savedId: null, savedUid: null, fixDirty: false, sample: false, err: '', tname: direct ? direct.name : '', info: direct ? direct.info : `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
+  Object.assign(S, { qs, tags: {}, topics: {}, ideal: null, aiKey: false, tagMsg: '', keyMsg: '', fixTag: null, fixKey: null, savedId: null, savedUid: null, fixDirty: false, sample: false, err: '', tname: direct ? direct.name : '', info: direct ? direct.info : `Loaded ${qs.length} questions · fields recognised: ${hit.join(', ')}` });
   save(); render();
 }
 function makeSample() {
@@ -356,7 +356,7 @@ function summary(chap, tagged) {
 }
 
 /* ── cards ── */
-const COL = { Physics: '#3b82f6', Chemistry: '#f59e0b', Mathematics: '#22c55e', Other: '#a78bfa' }, TC = {};
+const COL = { Physics: '#6d8fbf', Chemistry: '#c9a45f', Mathematics: '#6f9e82', Other: '#9c86b8' }, TC = {};
 /* questions grouped under Physics / Chemistry / Mathematics headings, plainly numbered Q1, Q2… (position within that subject) */
 function byQ(list, line) {
   const pos = {}, cnt = {}; S.qs.forEach(q => { cnt[q.sub] = (cnt[q.sub] || 0) + 1; pos[q.id] = cnt[q.sub]; });
@@ -375,10 +375,10 @@ function timeCard() {
   if (!qs.some(q => !isNaN(q.t))) return `<div class="bd-card"><div class="bd-h">Time analysis ${hq('time')}</div>${hp('time')}<div class="bd-note">No time-per-question data in this paper.</div></div>`;
   const sp = q => !isNaN(q.t) && q.t > mean[q.sub] * 1.6 && q.t > TA * 1.3, mx = Math.max(...subs.map(k => qs.filter(q => q.sub === k).length)), mins = t => +(t / 60).toFixed(2);
   TC.line = { labels: Array.from({ length: mx }, (_, i) => i + 1), datasets: subs.map(k => { const L = qs.filter(q => q.sub === k); return { label: k, data: L.map(q => isNaN(q.t) ? null : mins(q.t)), borderColor: COL[k], backgroundColor: COL[k], tension: .3, borderWidth: 2, spanGaps: true,
-    pointRadius: L.map(q => sp(q) ? 7 : 3), pointBackgroundColor: L.map(q => sp(q) && q.c === 'W' ? '#ef4444' : sp(q) && q.c === 'U' ? '#f5c842' : COL[k]) }; }) };
+    pointRadius: L.map(q => sp(q) ? 7 : 3), pointBackgroundColor: L.map(q => sp(q) && q.c === 'W' ? '#c0705f' : sp(q) && q.c === 'U' ? '#c9a45f' : COL[k]) }; }) };
   const sum = (k, f) => +(qs.filter(q => (!k || q.sub === k) && f(q) && !isNaN(q.t)).reduce((a, q) => a + q.t, 0) / 60).toFixed(1), fC = q => q.c === 'C', fW = q => q.c === 'W' || q.c === 'P', fU = q => q.c === 'U';
-  TC.bar = { labels: subs, datasets: [['On correct', fC, '#22c55e'], ['On wrong', fW, '#ef4444'], ['On skipped', fU, '#f5c842']].map(([l, f, c]) => ({ label: l, data: subs.map(k => sum(k, f)), backgroundColor: c })) };
-  TC.dough = { labels: ['Correct', 'Wrong', 'Skipped'], datasets: [{ data: [sum(null, fC), sum(null, fW), sum(null, fU)], backgroundColor: ['#22c55e', '#ef4444', '#f5c842'], borderWidth: 0 }] };
+  TC.bar = { labels: subs, datasets: [['On correct', fC, '#6f9e82'], ['On wrong', fW, '#c0705f'], ['On skipped', fU, '#c9a45f']].map(([l, f, c]) => ({ label: l, data: subs.map(k => sum(k, f)), backgroundColor: c })) };
+  TC.dough = { labels: ['Correct', 'Wrong', 'Skipped'], datasets: [{ data: [sum(null, fC), sum(null, fW), sum(null, fU)], backgroundColor: ['#6f9e82', '#c0705f', '#c9a45f'], borderWidth: 0 }] };
   const spk = qs.filter(sp).sort((a, b) => b.t - a.t).slice(0, 8), oc = { C: 'solved ✓ (slow)', W: 'wrong ✗ — likely confused', U: 'skipped — likely confused', P: 'partial', D: 'dropped' };
   return `<div class="bd-card"><div class="bd-h">Time analysis ${hq('time')}</div>${hp('time')}
   <div class="bd-chart" style="height:250px"><canvas id="bdTimeLine"></canvas></div><div class="bd-note">Big red dot = long time + wrong · big yellow dot = long time + skipped. X-axis = question number within the section.</div>
@@ -447,10 +447,10 @@ function drawCharts(sub, chap) {
   if (typeof Chart === 'undefined') return; charts.forEach(c => c.destroy()); charts = [];
   const tick = { color: '#7d93b8' }, grid = { color: 'rgba(28,49,88,.7)' }, leg = { labels: { color: '#7d93b8', boxWidth: 10 } }, base = { responsive: true, maintainAspectRatio: false, plugins: { legend: leg } }, xy = (yt) => ({ x: { ticks: tick, grid }, y: { ticks: tick, grid, beginAtZero: true, title: yt ? { display: true, text: yt, color: '#7d93b8' } : undefined } });
   const mk = (id, cfg) => { const el = $(id); if (el) charts.push(new Chart(el, cfg)); };
-  mk('bdSubChart', { type: 'bar', data: { labels: sub.map(x => x.k), datasets: [{ label: 'Marks scored', data: sub.map(x => x.got), backgroundColor: '#3b82f6' }, { label: 'Marks lost (negative marking)', data: sub.map(x => x.neg), backgroundColor: '#ef4444' }] }, options: { ...base, scales: xy() } });
+  mk('bdSubChart', { type: 'bar', data: { labels: sub.map(x => x.k), datasets: [{ label: 'Marks scored', data: sub.map(x => x.got), backgroundColor: '#6d8fbf' }, { label: 'Marks lost (negative marking)', data: sub.map(x => x.neg), backgroundColor: '#c0705f' }] }, options: { ...base, scales: xy() } });
   const P = potData(agg(() => 'all')[0]);
   if (P.W) mk('bdPotChart', { type: 'bar', data: { labels: ['Your score', ['15% fewer', 'errors'], ['30% fewer', 'errors'], ['50% fewer', 'errors'], ['No errors', '(100%)']],
-      datasets: [{ label: 'Potential score', data: P.pts, backgroundColor: ['rgba(59,130,246,.45)', 'rgba(34,197,94,.45)', 'rgba(34,197,94,.55)', 'rgba(34,197,94,.65)', 'rgba(34,197,94,.8)'], borderColor: '#22c55e', borderWidth: 1, barPercentage: .9, categoryPercentage: .8, grouped: false, order: 1 },
+      datasets: [{ label: 'Potential score', data: P.pts, backgroundColor: ['rgba(59,130,246,.45)', 'rgba(34,197,94,.45)', 'rgba(34,197,94,.55)', 'rgba(34,197,94,.65)', 'rgba(34,197,94,.8)'], borderColor: '#6f9e82', borderWidth: 1, barPercentage: .9, categoryPercentage: .8, grouped: false, order: 1 },
         { label: 'Your actual score', data: P.pts.map(() => P.cur), backgroundColor: '#2563eb', barPercentage: .5, categoryPercentage: .8, grouped: false, order: 0 }] },
     options: { ...base, layout: { padding: { top: 22 } }, scales: { x: { ticks: tick, grid }, y: { ticks: tick, grid, suggestedMax: Math.ceil(P.pts[4] * 1.1) } } },
     plugins: [{ id: 'potLabels', afterDatasetsDraw(ch) { const c = ch.ctx; c.save(); c.fillStyle = document.documentElement.dataset.theme === 'light' ? '#35222f' : '#e6edf9'; c.font = '700 11px sans-serif'; c.textAlign = 'center';
@@ -458,7 +458,7 @@ function drawCharts(sub, chap) {
   if (TC.line) { mk('bdTimeLine', { type: 'line', data: TC.line, options: { ...base, scales: { x: { ticks: tick, grid, title: { display: true, text: 'Question number in section', color: '#7d93b8' } }, y: { ticks: tick, grid, beginAtZero: true, title: { display: true, text: 'Minutes', color: '#7d93b8' } } } } });
     mk('bdTimeBar', { type: 'bar', data: TC.bar, options: { ...base, scales: xy('Minutes') } }); mk('bdTimeDough', { type: 'doughnut', data: TC.dough, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: leg, title: { display: true, text: 'Where your time went', color: '#7d93b8' } } } }); }
   const cc = chap.filter(x => x.att); if (cc.length) { cc.sort((p, q) => p.acc - q.acc);
-    mk('bdChapChart', { type: 'bar', data: { labels: cc.map(x => nm(x.k)), datasets: [{ label: 'Accuracy %', data: cc.map(x => Math.round(x.acc)), backgroundColor: cc.map(x => ({ strong: '#22c55e', watch: '#f5c842', weak: '#ef4444', few: '#475a7d' })[status(x)]) }] }, options: { ...base, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: tick, grid, min: 0, max: 100 }, y: { ticks: tick, grid } } } }); }
+    mk('bdChapChart', { type: 'bar', data: { labels: cc.map(x => nm(x.k)), datasets: [{ label: 'Accuracy %', data: cc.map(x => Math.round(x.acc)), backgroundColor: cc.map(x => ({ strong: '#6f9e82', watch: '#c9a45f', weak: '#c0705f', few: '#475a7d' })[status(x)]) }] }, options: { ...base, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: tick, grid, min: 0, max: 100 }, y: { ticks: tick, grid } } } }); }
 }
 
 /* ── UI ── */
@@ -523,7 +523,7 @@ function saveDraft() {
 }
 const $v = id => ($(id) || {}).value;
 /* compact copy of the paper, stored inside the Exam Analytics test so it can be re-opened later */
-function bdPack() { return { d: S.diff, p: S.pyq || null, q: S.qs.map(q => ({ a: q.ya === '' || q.ya == null ? null : q.ya, k: q.ca == null ? null : q.ca, y: q.ty || '', s: q.sub, c: q.c, m: q.mk, x: isNaN(q.mx) ? null : q.mx, t: isNaN(q.t) ? null : Math.round(q.t), g: S.tags[q.id] || '', o: S.topics[q.id] || '', ...(q.og ? { e: { c: q.og.c, m: q.og.mk } } : {}) })) }; }
+function bdPack() { return { d: S.diff, p: S.pyq || null, q: S.qs.map(q => ({ a: q.ya === '' || q.ya == null ? null : q.ya, k: q.ca == null ? null : q.ca, y: q.ty || '', s: q.sub, c: q.c, m: q.mk, x: isNaN(q.mx) ? null : q.mx, t: isNaN(q.t) ? null : Math.round(q.t), g: S.tags[q.id] || '', z: (S.ideal || {})[q.id], o: S.topics[q.id] || '', ...(q.og ? { e: { c: q.og.c, m: q.og.mk } } : {}) })) }; }
 function curPct() { if (SV.pyq) { const r = pyqInfo(SV.T.got, SV.T.max); return r.low ? null : Math.round(r.p * 100) / 100; } const p = pInfo(SV.T.got, SV.T.max, SV.diff).pre; return p.low ? null : Math.round(p.med * 10) / 10; }
 function updPct() { SV.cur = curPct(); if (!SV.edited) $('bdsPct').value = SV.cur == null ? '' : (SV.pyq ? SV.cur.toFixed(2) : SV.cur); const e = SV.pyq ? null : pInfo(SV.T.got, SV.T.max, SV.diff).pre;
   $('bdsHint').textContent = SV.cur == null ? 'Below 90 isn’t final — we leave the percentile blank. Enter your real percentile if you know it, or save without one.' : SV.pyq ? `PYQ estimate for ${pyqName(SV.pyq)}: ≈ ${SV.cur.toFixed(2)}. Edit it if you know your real percentile.` : `Estimated for a ${SV.diff} paper: ≈ ${f1(e.med)} (middle half ${f1(e.lo)} – ${f1(e.hi)}). Edit it if you know your real percentile.`; }
@@ -592,7 +592,7 @@ Object.assign(window, {
     const t = ((typeof state !== 'undefined' && state.exams && state.exams.tests) || {})[id]; if (!t || !t.bdData) return;
     const b = t.bdData, qs = [], tags = {}, topics = {};
     (b.q || []).forEach((r, i) => { const k = 'q' + (i + 1); qs.push({ id: k, n: i + 1, sub: r.s, c: r.c, mk: r.m || 0, mx: r.x == null ? NaN : r.x, t: r.t == null ? NaN : r.t, ya: r.a == null ? '' : r.a, ca: r.k == null ? null : r.k, ty: r.y || '', ...(r.e ? { og: { c: r.e.c, mk: r.e.m } } : {}) }); if (r.g) tags[k] = r.g; if (r.o) topics[k] = r.o; });
-    S = Object.assign(blank(b.d || 'moderate'), { qs, tags, topics, pyq: b.p || null, savedId: id, savedUid: t.ownerUid, info: 'Opened from Exam Analytics: ' + t.name }); armed = false; save(); showPage('breakdownPage', 'breakdownNav'); },
+    S = Object.assign(blank(b.d || 'moderate'), { qs, tags, topics, pyq: b.p || null, ideal: Object.fromEntries((b.q || []).map((r, i) => ['q' + (i + 1), r.z]).filter(x => x[1])), savedId: id, savedUid: t.ownerUid, info: 'Opened from Exam Analytics: ' + t.name }); armed = false; save(); showPage('breakdownPage', 'breakdownNav'); },
   bdOpenExam() { if (!S.savedId || typeof showPage !== 'function') return; examUid = S.savedUid; examMode = 'jee'; examSelTestId = S.savedId; showPage('examPage', 'examNav'); },
   bdQInfo(i) { prep(); const q = S.qs[i]; return q ? { full: fullOf(q), neg: negMk(q) } : null; },
   bdQSet(i, kind, val) {   // R right · W wrong · U skipped · B bonus · anything else = typed marks

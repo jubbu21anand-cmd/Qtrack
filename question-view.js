@@ -44,11 +44,16 @@ function qvFixBar() {
 
 function qvEditor(q, gi, n) {
   const f = bdQInfo(gi), b = (k, t) => `<button class="bd-btn" onclick="qvApply(${gi},'${k}')">${t}</button>`;
-  return `<tr class="qv-ed"><td colspan="8"><div class="qv-edbox"><div class="qv-edt">Q${n} · ${qvEsc(q.sub)} — what should this question be?</div>
+  return `<tr class="qv-ed"><td colspan="9"><div class="qv-edbox"><div class="qv-edt">Q${n} · ${qvEsc(q.sub)} — what should this question be?</div>
     <div class="bd-row">${b('R', `✓ Right (${qvSign(f.full)})`)}${b('W', `✗ Wrong (${qvSign(f.neg)})`)}${b('U', 'Skipped (0)')}${b('B', `★ Bonus (${qvSign(f.full)} to everyone)`)}</div>
     <div class="bd-row">Or type marks: <input type="number" step="any" id="qvCustom" placeholder="e.g. 2" style="width:78px"><button class="bd-btn bd-primary" onclick="qvApplyCustom(${gi})">Set</button>${q.og ? `<button class="bd-btn" onclick="qvReset(${gi})">Reset to original (${qvSign(q.og.mk)})</button>` : ''}<button class="bd-btn" onclick="qvToggleEdit(${gi})">Cancel</button></div></div></td></tr>`;
 }
 
+function qvIdeal(q) {
+  const v = (qvS().ideal || {})[q.id]; if (!v) return '–';
+  const m = Number.isFinite(q.t) ? q.t / 60 : null, [c, t] = m == null ? ['qv-dim', ''] : m > v.hi ? ['qv-no', 'over time'] : m < v.lo ? ['qv-dim', 'faster'] : ['qv-ok', 'on time'];
+  return `${v.lo}–${v.hi} min<div class="${c}">${t}</div><div class="qv-was">${qvEsc(v.d)}${v.c === 'sure' ? '' : ' · AI answer unverified'}</div>`;
+}
 function qvRender() {
   const host = document.getElementById('bdQView'); if (!host) return;
   const S = qvS(), subs = [...new Set(S.qs.map(q => q.sub))];
@@ -60,9 +65,9 @@ function qvRender() {
   const rows = list.map((q, i) => {
     const gi = S.qs.indexOf(q), g = S.tags[q.id], ch = g ? g.split('|')[1] : '', tp = S.topics[q.id] || '', m = qvFmt(q.ya, q), c = qvFmt(q.ca, q), o = q.og;
     return `<tr class="${o ? 'qv-edited' : ''}"><td class="qv-n">${i + 1}</td><td>${ch ? qvEsc(ch) : '–'}</td><td>${tp ? qvEsc(tp) : '–'}</td><td class="${q.c === 'C' ? 'qv-ok' : q.c === 'W' || q.c === 'P' ? 'qv-no' : 'qv-dim'}">${m || '–'}</td><td>${c || '–'}</td>
-      <td class="${q.mk > 0 ? 'qv-ok' : q.mk < 0 ? 'qv-no' : 'qv-dim'}">${qvSign(q.mk)}${q.c === 'D' ? ' ★' : ''}${o ? `<div class="qv-was"><span class="qv-tag">edited</span>was ${qvSign(o.mk)}</div>` : ''}</td><td>${qvTime(q.t)}</td>
+      <td class="${q.mk > 0 ? 'qv-ok' : q.mk < 0 ? 'qv-no' : 'qv-dim'}">${qvSign(q.mk)}${q.c === 'D' ? ' ★' : ''}${o ? `<div class="qv-was"><span class="qv-tag">edited</span>was ${qvSign(o.mk)}</div>` : ''}</td><td>${qvTime(q.t)}</td><td>${qvIdeal(q)}</td>
       <td><button class="qv-pen ${qvEdit === gi ? 'on' : ''}" onclick="qvToggleEdit(${gi})" title="Correct this question's marks">✎</button></td></tr>` + (qvEdit === gi ? qvEditor(q, gi, i + 1) : '');
   }).join('');
   host.innerHTML = `<div class="qv-seg qv-subj">${subs.map(s => `<button class="${s === qvSubj ? 'on' : ''}" onclick="qvSetSubj('${s}')">${s} <span>${S.qs.filter(q => q.sub === s).length}</span></button>`).join('')}</div>${notes}${qvFixBar()}
-  <div class="bd-card"><div class="qv-tw"><table class="qv-t"><tr><th>Q</th><th>Chapter</th><th>Topic</th><th>Marked</th><th>Correct</th><th>Marks</th><th>Time</th><th></th></tr>${rows}</table></div></div>`;
+  <div class="bd-card"><div class="qv-tw"><table class="qv-t"><tr><th>Q</th><th>Chapter</th><th>Topic</th><th>Marked</th><th>Correct</th><th>Marks</th><th>Time</th><th>Ideal time</th><th></th></tr>${rows}</table></div></div>`;
 }

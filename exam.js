@@ -24,7 +24,7 @@ const EXAM_MODES = [
   { id: 'boards', label: 'Boards' },
   { id: 'other', label: 'Other' }
 ];
-const EXAM_SUBJ_COLOR = { physics: '#5b8dee', chemistry: '#22c55e', maths: '#f5c842', biology: '#b06aed' };
+const EXAM_SUBJ_COLOR = { physics: '#7f97c4', chemistry: '#6f9e82', maths: '#c9a45f', biology: '#9c86b8' };
 
 /* Percentile = ((N - R) / N) × 100, where N = total candidates, R = rank */
 function examCalcPercentile(rank, totalStudents) {
@@ -321,8 +321,8 @@ function renderExamCompare() {
     data: {
       labels: dates.map(d => dateLabel(d)),
       datasets: [
-        { label: meName, data: cumMeData, borderColor: '#22c55e', backgroundColor: hexAlpha('#22c55e', .14), borderWidth: 2, pointRadius: 2, tension: .25, fill: true },
-        { label: themName, data: cumThemData, borderColor: '#e84a8a', backgroundColor: hexAlpha('#e84a8a', .14), borderWidth: 2, pointRadius: 2, tension: .25, fill: true }
+        { label: meName, data: cumMeData, borderColor: '#6f9e82', backgroundColor: hexAlpha('#6f9e82', .14), borderWidth: 2, pointRadius: 2, tension: .25, fill: true },
+        { label: themName, data: cumThemData, borderColor: '#b0789a', backgroundColor: hexAlpha('#b0789a', .14), borderWidth: 2, pointRadius: 2, tension: .25, fill: true }
       ]
     },
     options: {
@@ -338,8 +338,8 @@ function renderExamCompare() {
     data: {
       labels: dates.map(d => dateLabel(d)),
       datasets: [
-        { label: meName, data: dates.map(d => meByDate[d] ? Math.round(pctFn(meByDate[d]) * 10) / 10 : null), borderColor: '#22c55e', backgroundColor: hexAlpha('#22c55e', .14), borderWidth: 2, pointRadius: 3, tension: .25, fill: false, spanGaps: true },
-        { label: themName, data: dates.map(d => themByDate[d] ? Math.round(pctFn(themByDate[d]) * 10) / 10 : null), borderColor: '#e84a8a', backgroundColor: hexAlpha('#e84a8a', .14), borderWidth: 2, pointRadius: 3, tension: .25, fill: false, spanGaps: true }
+        { label: meName, data: dates.map(d => meByDate[d] ? Math.round(pctFn(meByDate[d]) * 10) / 10 : null), borderColor: '#6f9e82', backgroundColor: hexAlpha('#6f9e82', .14), borderWidth: 2, pointRadius: 3, tension: .25, fill: false, spanGaps: true },
+        { label: themName, data: dates.map(d => themByDate[d] ? Math.round(pctFn(themByDate[d]) * 10) / 10 : null), borderColor: '#b0789a', backgroundColor: hexAlpha('#b0789a', .14), borderWidth: 2, pointRadius: 3, tension: .25, fill: false, spanGaps: true }
       ]
     },
     options: {
@@ -759,7 +759,7 @@ function examBuildJmJaDatasets(tests, valueFn, colorOther) {
       borderWidth: 2, pointRadius: 3, pointBackgroundColor: colorOther, tension: .3, fill: true, spanGaps: true
     }];
   }
-  const colors = { JM: '#5b8dee', JA: '#e84a8a', Other: colorOther };
+  const colors = { JM: '#7f97c4', JA: '#b0789a', Other: colorOther };
   const names = { JM: 'JEE Main', JA: 'JEE Advanced', Other: 'Other JEE' };
   const present = ['JM', 'JA', 'Other'].filter(g => tests.some(t => (examJmJa(t) || 'Other') === g));
   return present.map(g => ({
@@ -835,7 +835,7 @@ function renderExamCharts(tests) {
     data: {
       labels: chartLabels,
       datasets: [
-        ...examBuildJmJaDatasets(tests, pctFn, '#22c55e'),
+        ...examBuildJmJaDatasets(tests, pctFn, '#6f9e82'),
         { type: 'line', label: 'Day avg', data: examDayAvgLine(tests, pctFn), borderColor: avgLineColor, borderWidth: 2, borderDash: [5, 4], pointRadius: 0, tension: 0, fill: false, spanGaps: true }
       ]
     },
@@ -857,7 +857,7 @@ function renderExamCharts(tests) {
       data: {
         labels: chartLabels,
         datasets: [
-          ...examBuildJmJaDatasets(tests, percentileFn, '#f5c842'),
+          ...examBuildJmJaDatasets(tests, percentileFn, '#c9a45f'),
           { type: 'line', label: 'Day avg', data: examDayAvgLine(tests, percentileFn), borderColor: avgLineColor, borderWidth: 2, borderDash: [5, 4], pointRadius: 0, tension: 0, fill: false, spanGaps: true }
         ]
       },
@@ -883,7 +883,7 @@ function renderExamCharts(tests) {
     if (s.name) subjNameSet.add(s.name);
   }));
   const fams = (examMode === 'jee' || examMode === 'neet') ? [...famSet] : [...subjNameSet];
-  const subjLinePalette = ['#5b8dee', '#22c55e', '#f5c842', '#b06aed', '#e84a8a', '#f97316', '#2dd4bf', '#a3a3a3'];
+  const subjLinePalette = ['#7f97c4', '#6f9e82', '#c9a45f', '#9c86b8', '#b0789a', '#c48a5a', '#6ea8a0', '#a3a3a3'];
   const byFamily = examMode === 'jee' || examMode === 'neet';
   const subjValueFns = fams.map(f => t => {
     const s = byFamily ? (t.subjects || []).find(x => examSubjFamily(x.name) === f) : (t.subjects || []).find(x => x.name === f);
@@ -940,7 +940,7 @@ function renderExamCharts(tests) {
       labels: unitNames.length ? unitNames : ['No analysis data yet'],
       datasets: [{
         label: 'Accuracy % (scored ÷ attempted)', data: unitNames.length ? unitNames.map(unitAccuracyPct) : [0],
-        backgroundColor: 'rgba(34,197,94,.25)', borderColor: '#22c55e', pointBackgroundColor: '#22c55e'
+        backgroundColor: 'rgba(34,197,94,.25)', borderColor: '#6f9e82', pointBackgroundColor: '#6f9e82'
       }]
     },
     options: {
@@ -982,8 +982,8 @@ function renderExamCharts(tests) {
     data: {
       labels: wNames.length ? wNames : ['No analysis data yet'],
       datasets: [
-        { label: 'Attempted % (share of marks attempted)', data: wNames.length ? wNames.map(wAttemptedSharePct) : [0], backgroundColor: 'rgba(91,141,238,.22)', borderColor: '#5b8dee', pointBackgroundColor: '#5b8dee' },
-        { label: 'Scored % (accuracy)', data: wNames.length ? wNames.map(wAccuracyPct) : [0], backgroundColor: 'rgba(34,197,94,.22)', borderColor: '#22c55e', pointBackgroundColor: '#22c55e' }
+        { label: 'Attempted % (share of marks attempted)', data: wNames.length ? wNames.map(wAttemptedSharePct) : [0], backgroundColor: 'rgba(91,141,238,.22)', borderColor: '#7f97c4', pointBackgroundColor: '#7f97c4' },
+        { label: 'Scored % (accuracy)', data: wNames.length ? wNames.map(wAccuracyPct) : [0], backgroundColor: 'rgba(34,197,94,.22)', borderColor: '#6f9e82', pointBackgroundColor: '#6f9e82' }
       ]
     },
     options: {
@@ -1017,7 +1017,7 @@ function renderExamExtra(tests) {
     const shown = months.slice(-12);
     examFreqChart = new Chart(fc, {
       type: 'bar',
-      data: { labels: shown.map(k => MON[+k.slice(5) - 1] + ' ' + k.slice(2, 4)), datasets: [{ label: 'Tests', data: shown.map(k => counts[k] || 0), backgroundColor: '#22c55e', borderRadius: 4, borderSkipped: false }] },
+      data: { labels: shown.map(k => MON[+k.slice(5) - 1] + ' ' + k.slice(2, 4)), datasets: [{ label: 'Tests', data: shown.map(k => counts[k] || 0), backgroundColor: '#6f9e82', borderRadius: 4, borderSkipped: false }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
         scales: { x: { grid: { display: false }, ticks: { color: tc, font: { size: 9 } } }, y: { grid: { color: gc }, ticks: { color: tc, font: { size: 9 }, precision: 0 }, beginAtZero: true } } }
     });
@@ -1025,7 +1025,7 @@ function renderExamExtra(tests) {
   const timed = tests.filter(t => t.bdData && (t.bdData.q || []).some(r => r && r.t != null));
   if (!timed.length) { tcv.style.display = 'none'; tm.style.display = 'block'; return; }
   tcv.style.display = 'block'; tm.style.display = 'none';
-  const SC = { Physics: '#3b82f6', Chemistry: '#f59e0b', Mathematics: '#22c55e', Other: '#a78bfa' };
+  const SC = { Physics: '#6d8fbf', Chemistry: '#c9a45f', Mathematics: '#6f9e82', Other: '#9c86b8' };
   const subs = ['Physics', 'Chemistry', 'Mathematics', 'Other'].filter(sb => timed.some(t => t.bdData.q.some(r => r && r.s === sb && r.t != null)));
   examTimeChart = new Chart(tcv, {
     type: 'bar',
