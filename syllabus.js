@@ -214,14 +214,13 @@ function renderSylBody() {
 /* Plain-language, always-visible explanation of how the progress % is worked out */
 function sylFormulaBoxHTML() {
   return `
-    <div class="syl-formula-box">
-      <h4>How is the progress % worked out?</h4>
+    <details class="syl-formula-box"><summary>How is the progress % worked out?</summary>
       Every chapter is given a priority — <code>A</code>, <code>B</code>, <code>C</code> or <code>D</code> — based on how often it tends to show up and how heavily it's weighted in past papers. Higher-priority chapters count for more, the same way a 4-mark question matters more to your score than a 1-mark one.
       <br><br>
       Each status is worth a fraction of that chapter's weight: <code>Pending</code> = 0%, <code>Theory done</code> = 50%, <code>PYQs done</code> or <code>Mastered</code> = 100%. Your subject % is simply <em>(weight actually earned) ÷ (total weight possible)</em> — so finishing five easy D-priority chapters moves the needle far less than finishing one A-priority chapter.
       <br><br>
       In short: <b>Progress % = earned weight ÷ total possible weight, summed across every chapter you're tracking.</b> It rewards you for clearing the chapters that matter most first, not just for ticking off the most boxes.
-    </div>`;
+    </details>`;
 }
 
 function sylComputeStatsMixed(chaptersWithSubj) {
