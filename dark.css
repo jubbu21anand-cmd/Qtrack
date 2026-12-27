@@ -178,3 +178,15 @@
 [data-theme="dark"] .dk-logo{font-size:clamp(2.8rem,12.5vw,7rem)}
 [data-theme="dark"] .dk-sub2{margin-top:.6rem;color:var(--muted);font-size:1rem}
 @media(max-width:640px){[data-theme="dark"] .logo{font-size:1.6rem}}
+
+/* 1.4.1 computer only: permanent left column */
+@media(min-width:900px){
+html[data-theme]{--header-h:70px;--sidebar-w:230px}
+html[data-theme] .sidebar{top:0;bottom:0;left:0;width:var(--sidebar-w);max-height:none;transform:none;opacity:1;visibility:visible;border:0;border-right:1px solid var(--border);border-radius:0;box-shadow:none}
+html[data-theme] .sidebar-nav{display:flex;flex-direction:column}
+html[data-theme] .sidebar-foot{display:block}
+html[data-theme] :is(.hamburger,.sidebar-overlay,.sidebar-close,#topNav,.header-left,#firstHint){display:none}
+html[data-theme] header{left:var(--sidebar-w);justify-content:flex-end;align-items:center;padding-top:0}
+html[data-theme] :is(.page-wrap,footer){margin-left:var(--sidebar-w)}
+html[data-theme] #offBar{left:var(--sidebar-w)}
+}

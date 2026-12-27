@@ -68,11 +68,28 @@ function draw(){
  $('exGo').onclick=()=>run($('exPaste').value);
  if(fix){$('exFixCopy').onclick=()=>copy(fixPrompt(S()));$('exFixGo').onclick=()=>run($('exFix').value)}
 }
+/* one-click load of results made in the Exam Portal */
+const results=()=>new Promise(ok=>{const r=indexedDB.open('CBT-Interface');r.onupgradeneeded=()=>r.transaction.abort();r.onerror=()=>ok([]);
+ r.onsuccess=()=>{const d=r.result,done=v=>{d.close();ok(v)};if(!d.objectStoreNames.contains('testOutputDatas'))return done([]);const g=d.transaction('testOutputDatas').objectStore('testOutputDatas').getAll();g.onsuccess=()=>done(g.result.map(x=>x.testOutputData).filter(x=>x?.testResultData).slice(-6).reverse());g.onerror=()=>done([])}});
+function recent(){
+ const body=$('bdBody');if($('exRecent')||!body.firstChild)return;
+ body.insertAdjacentHTML('afterbegin','<div class="bd-card" id="exRecent"><div class="bd-h">Analyse a test from the Exam Portal</div></div>');
+ const card=$('exRecent');
+ results().then(list=>{
+  card.insertAdjacentHTML('beforeend',list.length?`<div class="bd-row">${list.map((t,i)=>`<button class="bd-btn" data-r="${i}">${E(t.testConfig?.testName||'Test '+(i+1))}</button>`).join('')}</div>`:'<div class="bd-note">Finish a test and open its result once. It will appear here.</div>');
+  card.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;if((Object.keys(S().tags||{}).length||S().ideal)&&!confirm('Replace the paper now open? Unsaved tags and times will be cleared.'))return;__bd.ingest(JSON.stringify({testOutputDatas:[list[b.dataset.r]]}))}});
+}
+function summary(st){
+ const pos={},L=st.qs.map(q=>({q,id:`${q.sub} Q${pos[q.sub]=(pos[q.sub]||0)+1}`,v:st.ideal[q.id]})).filter(x=>x.v);
+ const n=f=>L.filter(f).length,skip=L.filter(x=>x.v.hi>=10),over=L.filter(x=>x.q.t/60>x.v.hi).sort((a,b)=>(b.q.t/60-b.v.hi)-(a.q.t/60-a.v.hi)).slice(0,5);
+ const ideal=Math.round(L.reduce((a,x)=>a+(x.v.lo+x.v.hi)/2,0)),you=Math.round(L.reduce((a,x)=>a+(x.q.t||0),0)/60);
+ return `<div class="bd-msg">Quick (up to 3 min): <b>${n(x=>x.v.hi<=3)}</b> · Moderate (up to 6): <b>${n(x=>x.v.hi>3&&x.v.hi<=6)}</b> · Lengthy: <b>${n(x=>x.v.hi>6)}</b><br>Ideal time for these ${L.length} questions: about <b>${ideal} min</b> of 180. You used <b>${you} min</b>.${skip.length?`<br>Consider skipping or leaving till last: ${skip.map(x=>E(x.id)).join(', ')}.`:''}${over.length?`<br>Most over time: ${over.map(x=>`${E(x.id)} (+${(x.q.t/60-x.v.hi).toFixed(1)} min)`).join(', ')}.`:''}</div>`;
+}
 function graph(){
  const at=$('bdTimeLine')?.closest('.bd-chart'),st=S();if(!at||$('exTime')||!st.ideal||!Object.keys(st.ideal).length)return;
  const list=[...new Set(st.qs.map(q=>q.sub))];if(!list.includes(sub))sub=list[0];
  const Q=st.qs.filter(q=>q.sub===sub),mine=q=>Number.isFinite(q.t)?+(q.t/60).toFixed(2):null;
- at.insertAdjacentHTML('beforebegin',`<div id="exTime"><div class="bd-sh">Ideal window vs your time</div><div class="bd-row">${list.map(s=>`<button class="bd-chipb ${s===sub?'active':''}" data-s="${s}">${s}</button>`).join('')}</div><div style="overflow-x:auto"><div style="position:relative;height:280px;min-width:${Q.length*30}px"><canvas id="exChart"></canvas></div></div><div class="bd-note">Tall candle: ideal window. Thin bar: your time (red over, green within, blue faster). Scroll sideways for more.</div></div>`);
+ at.insertAdjacentHTML('beforebegin',`<div id="exTime"><div class="bd-sh">Ideal window vs your time</div>${summary(st)}<div class="bd-row">${list.map(s=>`<button class="bd-chipb ${s===sub?'active':''}" data-s="${s}">${s}</button>`).join('')}</div><div style="overflow-x:auto"><div style="position:relative;height:280px;min-width:${Q.length*30}px"><canvas id="exChart"></canvas></div></div><div class="bd-note">Tall candle: ideal window. Thin bar: your time (red over, green within, blue faster). Scroll sideways for more.</div></div>`);
  $('exTime').onclick=e=>{const s=e.target.dataset.s;if(s){sub=s;$('exTime').remove();graph()}};
  chart?.destroy();
  chart=new Chart($('exChart'),{type:'bar',data:{labels:Q.map((q,i)=>'Q'+(i+1)),datasets:[
@@ -83,6 +100,6 @@ function graph(){
 const tidy=()=>{const pr=$('bdPrompt');if(pr){const card=pr.closest('.bd-card');
   if(!card.dataset.ex){card.dataset.ex=1;[...card.children].forEach(c=>{if(!c.matches('details'))c.style.display='none'});card.insertAdjacentHTML('afterbegin','<div class="bd-h">Manual tagging</div>')}
   const k=$('bdKeyPrompt')?.closest('details');if(k)k.style.display='none';if(!$('exAI'))draw()}
- graph()};
+ recent();graph()};
 new MutationObserver(tidy).observe($('bdBody'),{childList:true,subtree:true});tidy();
 })();

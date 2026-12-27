@@ -4,7 +4,7 @@ const TUTORIAL='[EXPONENTRA_TUTORIAL_VIDEO_URL]'; /* put your video link here */
 const $=id=>document.getElementById(id);
 const tools=[['cbt/maker','Make test'],['cbt/generate-answer-key','Answer key'],['cbt/interface','Take test'],['cbt/results','Results']];
 let tool='cbt/maker';
-const tabs=()=>`<div class="ep-tabs">${tools.map(([u,t])=>`<button data-tool="${u}">${t}</button>`).join('')}<button data-pg="mocksPage,mocksNav">Mocks</button><button data-pg="breakdownPage,breakdownNav">Paper breakdown</button>${TUTORIAL.startsWith('http')?`<a href="${TUTORIAL}" target="_blank" rel="noopener">Tutorial</a>`:''}</div>`;
+const tabs=()=>`<div class="ep-tabs">${tools.map(([u,t])=>`<button data-tool="${u}">${t}</button>`).join('')}<button data-pg="breakdownPage,breakdownNav">Analysis</button><button data-pg="mocksPage,mocksNav">Mocks</button>${TUTORIAL.startsWith('http')?`<a href="${TUTORIAL}" target="_blank" rel="noopener">Tutorial</a>`:''}</div>`;
 document.head.insertAdjacentHTML('beforeend',`<style>#mocksNav,#breakdownNav{display:none}#breakdownPage .bd-wrap{margin-top:0}
 .ep-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 auto 12px;max-width:1180px;padding-bottom:2px}.ep-tabs>*{flex:none;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:.85rem;cursor:pointer;text-decoration:none}.ep-tabs .on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 #portalPage.page{padding:12px 10px}#epFrame{display:block;width:100%;max-width:1180px;margin:auto;height:calc(100dvh - var(--header-h) - 90px);min-height:520px;border:1px solid var(--border);border-radius:22px;background:var(--surface)}
